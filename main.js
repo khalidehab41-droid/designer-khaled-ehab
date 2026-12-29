@@ -295,6 +295,26 @@
     form.addEventListener("submit", (e) => e.preventDefault());
     update();
   }
+  const techCards = document.querySelectorAll(".tech-card");
+  if (techCards.length) {
+    if (calm.matches) {
+      techCards.forEach((c) => c.classList.add("in"));
+    } else if ("IntersectionObserver" in window) {
+      document.documentElement.dataset.io = "1";
+      const seen = new IntersectionObserver((rows) => {
+        rows.forEach((r) => {
+          if (r.isIntersecting) {
+            r.target.classList.add("in");
+            seen.unobserve(r.target);
+          }
+        });
+      }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
+      techCards.forEach((c) => seen.observe(c));
+    } else {
+      techCards.forEach((c) => c.classList.add("in"));
+    }
+  }
+
   const copy = document.querySelector("[data-copy]");
   if (copy) {
     copy.addEventListener("click", async () => {

@@ -2326,10 +2326,26 @@ html[data-intro] {
   box-shadow:
     0 24px 48px rgb(8 3 24 / 0.55),
     inset 0 0 0 1px rgb(255 255 255 / 0.16);
-  transform: perspective(900px) rotateX(46deg) rotateZ(-26deg) translateZ(0);
+  --ty: 0px;
+  --enter: 0px;
+  --sc: 1;
+  --rx: 46deg;
+  --rz: -26deg;
+  transform: translateY(calc(var(--ty) + var(--enter))) scale(var(--sc)) perspective(900px) rotateX(var(--rx)) rotateZ(var(--rz));
   transform-origin: 50% 60%;
-  transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 0.5s;
+  transition: transform 0.22s cubic-bezier(0.16, 0.84, 0.3, 1), box-shadow 0.22s, opacity 0.18s linear;
   backdrop-filter: blur(2px);
+}
+
+/* the card arrives on approach, before the pointer ever reaches it */
+html[data-io="1"] .tech-card:not(.in) {
+  opacity: 0;
+  --enter: 30px;
+  --sc: 0.94;
+}
+
+html[data-io="1"] .tech-card.in {
+  opacity: 1;
 }
 .tech-card .tiles {
   position: absolute;
@@ -2353,7 +2369,9 @@ html[data-intro] {
 }
 @media (hover: hover) {
   .tech-card:hover {
-    transform: perspective(900px) rotateX(34deg) rotateZ(-20deg) translateY(-6px);
+    --rx: 34deg;
+    --rz: -20deg;
+    --ty: -6px;
     box-shadow:
       0 34px 60px rgb(8 3 24 / 0.6),
       inset 0 0 0 1px rgb(255 255 255 / 0.26);
@@ -2390,40 +2408,54 @@ html[data-intro] {
   right: clamp(0px, 5vw, 90px);
   top: 50%;
   margin: 0;
-  transform: translateY(-50%) perspective(900px) rotateX(46deg) rotateZ(-26deg);
+  --ty: -50%;
 }
 @media (hover: hover) {
   .violet-stage .skills .group .tech-card:hover {
-    transform: translateY(-54%) perspective(900px) rotateX(34deg) rotateZ(-20deg);
+    --ty: -54%;
+    --rx: 34deg;
+    --rz: -20deg;
   }
 }
 @media (max-width: 720px) {
+  .violet-stage .skills .groups {
+    gap: 18px;
+  }
   .violet-stage .skills .group {
-    display: flex;
-    flex-direction: column;
-    padding-right: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: 14px;
+    row-gap: 10px;
+    padding: 18px 0 20px;
     min-height: 0;
   }
-  .violet-stage .skills .group > *:not(.tech-card) {
-    order: 1;
+  .violet-stage .skills .group h3 {
+    grid-column: 1;
+    grid-row: 1;
+    text-align: left;
+    align-self: center;
   }
   .violet-stage .skills .group .tech-card {
+    grid-column: 2;
+    grid-row: 1;
     position: static;
-    order: 2;
-    transform: perspective(900px) rotateX(46deg) rotateZ(-26deg);
-    margin-top: 20px;
+    justify-self: end;
+    width: 76px;
+    margin: 0;
+    --rx: 42deg;
+    --rz: -24deg;
+    --enter: 18px;
   }
-}
-@media (max-width: 720px) {
-  .violet-stage .skills .group,
-  .violet-stage .skills .group h3,
   .violet-stage .skills .group .line,
-  .violet-stage .skills .group .also,
-  .violet-stage .skills .group .tools {
+  .violet-stage .skills .group .tools,
+  .violet-stage .skills .group .also {
+    grid-column: 1 / -1;
     text-align: left;
-    justify-items: start;
   }
   .violet-stage .skills .group .tools {
     justify-content: flex-start;
+    margin-top: 0;
   }
 }
+
