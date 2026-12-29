@@ -121,7 +121,6 @@
 
   const hero = document.querySelector(".hero");
   const letters = [...document.querySelectorAll(".hero .first, .hero .last")];
-  const who = document.querySelector(".who");
   const at = { x: 0, y: 0, r: 0, tr: 0, on: false };
   let frame = 0;
 
@@ -131,12 +130,6 @@
       w.style.setProperty("--px", `${at.x - b.left}px`);
       w.style.setProperty("--py", `${at.y - b.top}px`);
       w.style.setProperty("--pr", `${at.r}px`);
-    }
-    if (who) {
-      const b = who.getBoundingClientRect();
-      who.style.setProperty("--px", `${at.x - b.left}px`);
-      who.style.setProperty("--py", `${at.y - b.top}px`);
-      who.style.setProperty("--pr", `${at.r}px`);
     }
   };
   const tick = () => {

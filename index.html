@@ -110,9 +110,9 @@
       <span class="last" data-text="Ehab">Ehab</span>
     </h1>
     <p class="role">Video Designer</p>
-    <div class="who">
-      <img class="photo" src="khaled.png" width="498" height="1368" alt="Khaled Ehab" fetchpriority="high">
-      <img class="graphic" src="khaled-graphic.png" width="498" height="1368" alt="" aria-hidden="true">
+    <div class="who" data-who>
+      <img class="photo" src="hero.jpg" width="1152" height="1536" alt="Khaled Ehab at his desk, lit blue by the monitor" fetchpriority="high">
+      <canvas class="who-canvas" data-portrait aria-hidden="true"></canvas>
     </div>
     <p class="hero-pitch">I cut short-form video that holds attention: the edit, the motion and the grade, end to end.</p>
     <div class="hero-actions">
@@ -125,7 +125,12 @@
 
     <section id="about" class="wrap section about" aria-labelledby="about-title">
       <h2 id="about-title" class="sr">About</h2>
-      <p class="statement" data-lit>I'm a video designer from Egypt. I take a clip from the first cut to the last grade: the pacing, the titles, the sound and the colour.</p>
+      <div class="about-head">
+        <p class="statement" data-lit>I'm a video designer from Egypt. I take a clip from the first cut to the last grade: the pacing, the titles, the sound and the colour.</p>
+        <figure class="about-shot">
+          <img src="brand.jpg" width="576" height="722" alt="Khaled Ehab standing in front of his name and title painted on a studio wall" loading="lazy">
+        </figure>
+      </div>
       <div class="lower">
         <dl class="facts">
           <div>
@@ -467,6 +472,7 @@
 </div>
 
 <script src="intro.js"></script>
+<script src="portrait.js"></script>
 <script src="main.js"></script>
 </body>
 </html>
