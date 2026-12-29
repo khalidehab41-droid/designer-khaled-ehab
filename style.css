@@ -278,10 +278,25 @@ button {
 
 /* The tones, drawn as paper: soft light from the top left over a flat ground. */
 .hero {
+  isolation: isolate;
   background:
     radial-gradient(ellipse 48% 38% at 14% 78%, rgb(214 209 232 / 0.55) 0%, transparent 62%),
     radial-gradient(ellipse 42% 40% at 86% 24%, rgb(222 218 238 / 0.7) 0%, transparent 64%),
     radial-gradient(ellipse 70% 60% at 50% 34%, #ffffff 0%, #f1f1f5 46%, #dedbe9 100%);
+}
+
+/* the organic background: slow blobs sitting behind the hero */
+.hero > .waves {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.hero > .name {
+  position: relative;
+  z-index: 1;
 }
 
 .night-half,
