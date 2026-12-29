@@ -18,6 +18,7 @@
   let cw = 0;
   let ch = 0;
   let ar = 1;
+  let narrow = 1;
   let buf = null;
   let bctx = null;
   let img = null;
@@ -50,6 +51,7 @@
     bctx = buf.getContext("2d");
     img = bctx.createImageData(cw, ch);
     ar = Math.min(2.5, Math.max(0.4, H / Math.max(1, W)));
+    narrow = W < 720 ? 0.52 : 1;
   }
 
   /** The field of one set of blobs at a point, plus the swell from the pointer. */
@@ -85,8 +87,10 @@
         const a = smooth(0.90, 2.40, field(blobsA, px, py));
         const b = smooth(0.90, 2.40, field(blobsB, px, py));
         const i = (y * cw + x) * 4;
-        const la = a * 0.55;
-        const da = b * 0.20 * (1 - la * 0.35);
+        // on a narrow screen the same tone reads much heavier, so it is held back
+        const k = narrow;
+        const la = a * 0.55 * k;
+        const da = b * 0.20 * k * (1 - la * 0.35);
         data[i] = LIGHT[0] * la + DARK[0] * da;
         data[i + 1] = LIGHT[1] * la + DARK[1] * da;
         data[i + 2] = LIGHT[2] * la + DARK[2] * da;
