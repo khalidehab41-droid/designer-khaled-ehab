@@ -246,6 +246,8 @@
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       return;
     }
+    // the word is drawn in the page's ink, not its background, so it reads like the recording
+    ctx.fillStyle = html.dataset.theme === "dark" ? "#f2f0ff" : "#151222";
     const family = getComputedStyle(wordEl).fontFamily;
     const size = Math.min(tw * 0.36, th * 0.62);
     ctx.font = `600 ${size}px ${family}`;
