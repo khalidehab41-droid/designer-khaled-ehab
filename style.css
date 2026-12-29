@@ -1992,12 +1992,15 @@ html[data-motion="full"] .turn .canvas {
 }
 
 .big-word {
-  --size: calc((100vw - 2 * var(--gutter)) / 7.5);
+  --size: calc((100vw - 2 * var(--gutter)) / 6.9);
   position: relative;
   width: fit-content;
   margin: clamp(48px, 7vw, 104px) auto 0;
-  padding-bottom: calc(var(--size) * 0.18);
-  color: var(--line);
+  padding-bottom: calc(var(--size) * 0.12);
+  color: transparent;
+  background: linear-gradient(100deg, #d7c8ff 0%, #b49bfb 34%, #8a68f2 62%, #6344d8 86%, #5132c4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
   font-family: var(--display);
   font-size: var(--size);
   font-weight: 800;
@@ -2016,6 +2019,12 @@ html[data-motion="full"] .turn .canvas {
   margin-left: 0.05em;
 }
 
+@media (max-width: 720px) {
+  .big-word {
+    --size: calc((100vw - 2 * var(--gutter)) / 5.1);
+  }
+}
+
 @media (max-width: 900px) {
   .columns {
     grid-template-columns: 1fr;
@@ -2024,7 +2033,7 @@ html[data-motion="full"] .turn .canvas {
 
 @media (max-width: 700px) {
   .big-word {
-    --size: calc((100vw - 2 * var(--gutter)) / 5.15);
+    --size: calc((100vw - 2 * var(--gutter)) / 4.25);
     line-height: 0.98;
   }
 
