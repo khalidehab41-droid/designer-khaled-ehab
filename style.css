@@ -896,7 +896,8 @@ html[data-theme="dark"] .last::after {
 }
 
 html[data-lit="on"] .statement span {
-  opacity: 0.26;
+  /* dimmed words still have to be readable: 0.5 keeps them above 4.5:1 on the night ground */
+  opacity: 0.5;
 }
 
 html[data-lit="on"] .statement span.on {

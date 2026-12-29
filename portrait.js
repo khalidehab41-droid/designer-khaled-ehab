@@ -1,9 +1,8 @@
-/* The liquid-metal pass over the portrait.
+/* The liquid-metal ball over the portrait.
 
-   A chrome ball rises through the photograph and turns the figure to polished metal as it
-   passes, then the metal settles back. The room behind him keeps its own light: the change
-   is held to him by a soft silhouette mask. Pointing at the photo brings the metal back
-   under the pointer. Without WebGL the plain photograph stays. */
+   A chrome ball rises through the photograph. Inside its disc the picture reads as polished
+   chrome, a liquid mirror bending his room around itself; outside the disc the photograph is
+   untouched. Without WebGL, and with reduced motion, the plain photograph stays. */
 (() => {
   "use strict";
 
@@ -25,13 +24,10 @@
   in vec2 uv;
   out vec4 o;
   uniform sampler2D ph;    // the photograph, background and all
-  uniform sampler2D mk;    // him: white where the figure is, feathered
   uniform sampler2D sh;    // the same picture, softened: a height field for the metal
   uniform float t;         // 1 while the sweep is running, negative when idle
   uniform vec2 orb;        // ball position, in uv
   uniform float orbA;      // ball strength 0..1
-  uniform vec2 ptr;        // pointer position, in uv
-  uniform float ptrA;      // pointer strength 0..1
   uniform float metal;     // how much of the figure is metal 0..1
 
   const float AR = 0.75;   // width over height of the card
@@ -47,9 +43,9 @@
 
   float luma(vec3 c) { return dot(c, W); }
 
-  /** The picture read as a soft height field, so the metal bends the room around him. */
+  /** The picture read as a soft height field, so the metal bends the room around it. */
   float shade(vec2 p) {
-    return texture(sh, p).r * texture(mk, p).r;
+    return texture(sh, p).r;
   }
 
   /** What the chrome is reflecting: his room. A dark ceiling, cold blue walls, the two neon
@@ -69,7 +65,6 @@
 
   void main() {
     vec3 base = texture(ph, uv).rgb;
-    float him = smoothstep(0.22, 0.92, texture(mk, uv).r);
 
     // two scales of the softened picture as a height field, plus a slow liquid warp
     float s1 = shade(uv + vec2(0.018, 0.)) - shade(uv - vec2(0.018, 0.));
@@ -85,50 +80,26 @@
     vec3 chrome = env(R) * (0.60 + 0.70 * L);
     chrome += vec3(0.70, 0.78, 1.0) * pow(1.0 - N.z, 4.0) * 0.16;        // grazing sheen
 
-    // how much of him is metal right now
-    float m = 0.;
-    float rim = 0.;
+    vec3 c = base;
+
+    // the ball is the lens: inside its disc the picture reads as polished chrome, outside nothing changes
     if (t >= 0.) {
-      float wob = (fbm(uv * vec2(1.7, 0.75) + 2.3) - 0.5) * 0.075;
-      float d = (uv.y - orb.y) + wob;
-      m = (1.0 - smoothstep(-0.055, 0.030, d)) * metal;
-      rim = exp(-abs(d) * 22.) * metal;
-    }
-    if (ptrA > 0.) {
-      float dp = distance((uv - ptr) * vec2(1. / AR, 1.), vec2(0.));
-      float p = 1.0 - smoothstep(0.13, 0.26, dp + (fbm(uv * vec2(2.2, 1.2)) - 0.5) * 0.09);
-      m = max(m, p * ptrA);
-      rim = max(rim, exp(-abs(dp - 0.20) * 16.) * ptrA);
-    }
-    m = clamp(m, 0., 1.) * him;
-    rim *= him;
-
-    vec3 c = mix(base, chrome, m);
-    c += vec3(0.52, 0.28, 1.0) * rim * 0.34;
-    c += vec3(0.70, 0.45, 1.0) * pow(rim, 5.) * 0.30;
-
-    // the ball: a chrome sphere riding the edge of the change
-    if (orbA > 0.) {
       vec2 q = (uv - orb) * vec2(1. / AR, 1.);
-      float r = 0.072;
       float d = length(q);
-      if (d < r) {
+      float r = 0.105;
+      float inside = (1.0 - smoothstep(r - 0.004, r, d)) * orbA * metal;
+      if (inside > 0.0) {
         float z = sqrt(max(r * r - d * d, 0.)) / r;
         vec3 nrm = normalize(vec3(q / r, z));
         vec3 rr = reflect(vec3(0., 0., -1.), nrm);
-        vec3 bc = env(rr) * 1.10 + vec3(0.16, 0.20, 0.34);
-        float fres = pow(1. - z, 2.0);
-        bc += vec3(0.48, 0.28, 1.0) * fres * 1.00;
-        vec3 Ldir = normalize(vec3(-0.40, 0.50, 0.77));
-        float box = smoothstep(0.62, 0.96, dot(nrm, Ldir));      // the light, reflected
-        bc = mix(bc, vec3(1.0, 0.99, 0.97), box * 0.85);
-        bc += vec3(1.0) * pow(max(dot(rr, Ldir), 0.), 220.) * 2.2;
-        bc += vec3(0.82, 0.90, 1.0) * pow(max(nrm.z, 0.), 2.) * 0.12;
-        float edge = smoothstep(r, r * 0.86, d);
-        c = mix(c, bc, edge * orbA);
+        vec3 mirror = env(rr) * (0.42 + 1.55 * L);                     // the room, bent by the ball
+        mirror += vec3(0.70, 0.78, 1.0) * pow(1. - z, 3.0) * 0.30;
+        mirror += vec3(0.55, 0.30, 1.0) * pow(1. - z, 2.2) * 0.45;     // the violet rim
+        vec3 Ld = normalize(vec3(-0.38, 0.48, 0.79));
+        mirror += vec3(1.0) * pow(max(dot(rr, Ld), 0.), 45.) * 2.20;   // one window, sharp
+        mirror = mix(mirror, vec3(1.0, 0.99, 0.97), pow(max(dot(nrm, Ld), 0.), 30.) * 0.35);
+        c = mix(c, mirror, inside);
       }
-      // the light it throws on him as it comes
-      c += vec3(0.40, 0.22, 0.85) * exp(-max(d - r, 0.) * 22.) * 0.14 * orbA * him;
     }
 
     o = vec4(c, 1.);
@@ -137,7 +108,6 @@
   let gl = null;
   let prog = null;
   let tex = null;
-  let maskTex = null;
   let shadeTex = null;
   const u = {};
   let started = false;
@@ -147,8 +117,6 @@
   let orb = [0.48, 1.2];
   let orbA = 0;
   let metal = 0;
-  let ptr = [0.5, 0.5];
-  let ptrA = 0;
 
   const compile = (type, src) => {
     const s = gl.createShader(type);
@@ -179,13 +147,11 @@
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || "link");
     prog = p;
     gl.useProgram(p);
-    for (const name of ["ph", "mk", "sh", "t", "orb", "orbA", "ptr", "ptrA", "metal"]) u[name] = gl.getUniformLocation(p, name);
+    for (const name of ["ph", "sh", "t", "orb", "orbA", "metal"]) u[name] = gl.getUniformLocation(p, name);
     gl.uniform1i(u.ph, 0);
-    gl.uniform1i(u.mk, 1);
-    gl.uniform1i(u.sh, 2);
+    gl.uniform1i(u.sh, 1);
     tex = makeTex(0);
-    maskTex = makeTex(1);
-    shadeTex = makeTex(2);
+    shadeTex = makeTex(1);
     return true;
   };
 
@@ -194,20 +160,13 @@
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, photo);
-    if (maskImg.complete && maskImg.naturalWidth) {
-      gl.activeTexture(gl.TEXTURE1);
-      gl.bindTexture(gl.TEXTURE_2D, maskTex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, maskImg);
-    }
     if (shadeImg.complete && shadeImg.naturalWidth) {
-      gl.activeTexture(gl.TEXTURE2);
+      gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, shadeTex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, shadeImg);
     }
   };
 
-  const maskImg = new Image();
-  maskImg.src = "hero-mask.png";
   const shadeImg = new Image();
   shadeImg.src = "hero-shade.jpg";
 
@@ -233,8 +192,6 @@
     gl.uniform1f(u.t, t);
     gl.uniform2f(u.orb, orb[0], orb[1]);
     gl.uniform1f(u.orbA, orbA);
-    gl.uniform2f(u.ptr, ptr[0], ptr[1]);
-    gl.uniform1f(u.ptrA, ptrA);
     gl.uniform1f(u.metal, metal);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
@@ -274,25 +231,6 @@
     raf = requestAnimationFrame(step);
   };
 
-  /* ---------- the pointer ---------- */
-
-  let ptrRaf = 0;
-  const onMove = (e) => {
-    if (calm.matches) return;
-    const r = box.getBoundingClientRect();
-    ptr = [(e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height];
-    ptrA = 1;
-    if (!ptrRaf)
-      ptrRaf = requestAnimationFrame(() => {
-        ptrRaf = 0;
-        if (!raf) draw();
-      });
-  };
-  const onLeave = () => {
-    ptrA = 0;
-    if (!raf) draw();
-  };
-
   const start = () => {
     if (started) return;
     started = true;
@@ -303,14 +241,11 @@
       return;
     }
     upload();
-    for (const img of [maskImg, shadeImg])
-      if (!(img.complete && img.naturalWidth))
-        img.addEventListener("load", () => { if (!raf) { upload(); draw(); } }, { once: true });
+    if (!(shadeImg.complete && shadeImg.naturalWidth))
+      shadeImg.addEventListener("load", () => { if (!raf) { upload(); draw(); } }, { once: true });
     canvas.classList.add("on");
     photo.classList.add("behind");
     draw();
-    box.addEventListener("pointermove", onMove, { passive: true });
-    box.addEventListener("pointerleave", onLeave, { passive: true });
     addEventListener("resize", () => { if (!raf) draw(); });
     const io = new IntersectionObserver(([en]) => {
       visible = en.isIntersecting;
@@ -320,7 +255,7 @@
     // the sweep waits for the opening to finish
     const wait = html.dataset.intro ? 5200 : 900;
     setTimeout(() => { if (visible) run(); }, wait);
-    calm.addEventListener("change", () => { ptrA = 0; if (!raf) draw(); });
+    calm.addEventListener("change", () => { if (!raf) draw(); });
   };
 
   if (photo.complete && photo.naturalWidth) start();
