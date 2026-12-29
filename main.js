@@ -404,6 +404,33 @@
       requestAnimationFrame(all);
     }
   };
+  /* ---------- the page takes its tint from the card in view ---------- */
+
+  const workSec = document.querySelector(".work");
+  const tintCards = [...document.querySelectorAll(".work .look[data-tint]")];
+  if (workSec && tintCards.length) {
+    const tintFor = (c) =>
+      html.dataset.theme === "dark" ? c.dataset.tintDark || c.dataset.tint : c.dataset.tint;
+    const paint = () => {
+      /* the last card whose top edge has passed the line: with the sheets stacked,
+         that is the one covering the screen */
+      const line = innerHeight * 0.45;
+      let best = null;
+      for (const c of tintCards) if (c.getBoundingClientRect().top <= line) best = c;
+      if (!best) {
+        workSec.style.removeProperty("--tint");
+        return;
+      }
+      const v = tintFor(best);
+      if (workSec.style.getPropertyValue("--tint") !== v) workSec.style.setProperty("--tint", v);
+    };
+    addEventListener("scroll", paint, { passive: true });
+    addEventListener("resize", paint);
+    addEventListener("load", paint);
+    new MutationObserver(paint).observe(html, { attributes: true, attributeFilter: ["data-theme"] });
+    paint();
+  }
+
   addEventListener("scroll", ask, { passive: true });
   addEventListener("load", all);
   all();
