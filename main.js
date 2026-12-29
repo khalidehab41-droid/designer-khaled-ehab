@@ -144,8 +144,8 @@
     paint();
     frame = requestAnimationFrame(tick);
   };
-  const near = (e) => {
-    if (e.pointerType !== "mouse") return;
+  const near = (e, forced) => {
+    if (!forced && e.pointerType !== "mouse") return;
     if (at.tr < 1) {
       at.r = 0;
       paint();
@@ -162,6 +162,25 @@
   if (!calm.matches && hero) {
     hero.addEventListener("pointermove", near, { passive: true });
     hero.addEventListener("pointerleave", away);
+
+    // On a touch screen a finger on his image plays with the liquid and nothing else.
+    // The gesture is captured here, so it can never turn into a page scroll.
+    const him = hero.querySelector(".who");
+    if (him) {
+      him.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        near(e, true);
+      }, { passive: false });
+      him.addEventListener("pointermove", (e) => {
+        if (e.pointerType === "mouse") return;
+        e.preventDefault();
+        near(e, true);
+      }, { passive: false });
+      him.addEventListener("pointerup", away);
+      him.addEventListener("pointercancel", away);
+      him.addEventListener("pointerleave", away);
+      him.addEventListener("touchmove", (e) => e.preventDefault(), { passive: false });
+    }
   }
 
   /* ---------- about: the words light up as they rise ---------- */

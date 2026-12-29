@@ -316,6 +316,12 @@
     document.addEventListener("pointerdown", move, { passive: true });
     document.addEventListener("touchmove", move, { passive: true });
     document.addEventListener("pointerleave", () => { hover = false; if (introDone) follow(); });
+    // a lifted finger lets go of him: the liquid goes back to the plain photograph
+    const release = () => { hover = false; if (introDone) follow(); };
+    document.addEventListener("pointerup", release, { passive: true });
+    document.addEventListener("pointercancel", release, { passive: true });
+    document.addEventListener("touchend", release, { passive: true });
+    document.addEventListener("touchcancel", release, { passive: true });
     addEventListener("blur", () => { hover = false; if (introDone) follow(); });
   };
 

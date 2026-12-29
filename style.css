@@ -722,6 +722,21 @@ html[data-theme="dark"] .last::after {
 .who-canvas.on {
   opacity: 1;
 }
+
+/* a touch that starts on him belongs to him: it plays with the liquid, never scrolls the page */
+@media (hover: none), (pointer: coarse) {
+  .who {
+    pointer-events: auto;
+  }
+}
+
+.who,
+.who * {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
 .who .photo.behind {
   opacity: 0;
 }
