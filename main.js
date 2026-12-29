@@ -310,8 +310,9 @@
       if (!next) return;
       const r = card.getBoundingClientRect();
       const n = next.getBoundingClientRect();
-      const shade = clamp((r.top + r.height - n.top) / r.height) * 0.55;
-      card.style.setProperty("--shade", shade.toFixed(3));
+      const cover = clamp((r.top + r.height - n.top) / r.height);
+      card.style.setProperty("--cover", cover.toFixed(3));
+      card.style.setProperty("--shade", (cover * 0.55).toFixed(3));
     });
   };
 

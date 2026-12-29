@@ -191,7 +191,7 @@
   };
 
   const loadShade = () => {
-    shadeImg.src = "hero-shade.jpg?v=95b4e835";
+    shadeImg.src = "hero-shade.jpg?v=17d7cf16";
     shadeImg.addEventListener("load", () => { if (gl) { upload(); if (!raf) draw(); } }, { once: true });
   };
 
