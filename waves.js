@@ -178,9 +178,17 @@
   });
   }
 
-  // the hero's pale shapes, and the same field in violet on the dark stage
+  // the hero's pale shapes are on the first screen, so they are drawn now; the violet field
+  // is a long scroll away and is built once the picture has had the main thread to itself
   document.querySelectorAll("[data-waves]").forEach((c) =>
     init(c, [253, 252, 255], [222, 216, 238]));
-  document.querySelectorAll("[data-waves-violet]").forEach((c) =>
-    init(c, [86, 58, 168], [26, 13, 56]));
+
+  const violet = () => {
+    document.querySelectorAll("[data-waves-violet]").forEach((c) =>
+      init(c, [86, 58, 168], [26, 13, 56]));
+  };
+  if (document.querySelector("[data-waves-violet]")) {
+    if ("requestIdleCallback" in window) requestIdleCallback(violet, { timeout: 2500 });
+    else setTimeout(violet, 1500);
+  }
 })();

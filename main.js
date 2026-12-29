@@ -12,7 +12,9 @@
      one and, if it is behind, moves itself to the new build once. */
   const BUILD = html.dataset.build;
   if (BUILD) {
-    fetch(`version.json?t=${Date.now()}`, { cache: "no-store" })
+    // asked for once the page is up: it is housekeeping, and it must never take the link
+    // or the main thread away from the picture on the first screen
+    const ask = () => fetch(`version.json?t=${Date.now()}`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => {
         if (!j || !j.build) return;
@@ -24,6 +26,8 @@
         location.replace(u.toString());
       })
       .catch(() => {});
+    if (document.readyState === "complete") setTimeout(ask, 1500);
+    else addEventListener("load", () => setTimeout(ask, 1500), { once: true });
   }
 
   /* ---------- theme ---------- */

@@ -119,7 +119,9 @@
   let orb = [0.48, 1.2];
   let plume = 0;
   let seed = 0;
-  let introDone = false;
+  let armed = false;      // the portrait answers the pointer
+  let sweeping = false;   // the opening sweep is running
+  let swept = false;      // it has run once
   let hover = false;
   let target = [0.512, 0.6];
 
@@ -160,11 +162,27 @@
     return true;
   };
 
+  /** The photograph as a texture. The metal pass never needs more than about 1000 px, and a
+      smaller copy crosses to the GPU in a fraction of the time on a phone. */
+  const texSource = () => {
+    const nat = photo.naturalWidth || photo.width;
+    const cap = innerWidth < 700 ? 800 : 1024;
+    if (!nat || nat <= cap) return photo;
+    const s = cap / nat;
+    const c = document.createElement("canvas");
+    c.width = Math.round(nat * s);
+    c.height = Math.round((photo.naturalHeight || nat) * s);
+    const g = c.getContext("2d");
+    g.imageSmoothingQuality = "high";
+    g.drawImage(photo, 0, 0, c.width, c.height);
+    return c;
+  };
+
   const upload = () => {
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, photo);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, texSource());
     if (shadeImg.complete && shadeImg.naturalWidth) {
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, shadeTex);
@@ -172,8 +190,10 @@
     }
   };
 
-  shadeImg.src = "hero-shade.jpg?v=4770fa85";
-  shadeImg.addEventListener("load", () => { if (gl) { upload(); if (!raf) draw(); } }, { once: true });
+  const loadShade = () => {
+    shadeImg.src = "hero-shade.jpg?v=95b4e835";
+    shadeImg.addEventListener("load", () => { if (gl) { upload(); if (!raf) draw(); } }, { once: true });
+  };
 
   const resize = () => {
     if (!gl) return;
@@ -215,7 +235,7 @@
 
   /** The plume sits under the pointer after the opening, and fades when it leaves him. */
   const follow = () => {
-    if (raf || calm.matches || !gl || !introDone) return;
+    if (raf || calm.matches || !gl || !armed) return;
     const step = () => {
       const dx = target[0] - orb[0];
       const dy = target[1] - orb[1];
@@ -248,9 +268,17 @@
     }
     if (near !== hover) {
       hover = near;
-      if (near && introDone) wake();
+      if (near && armed) wake();
     }
-    if (introDone && visible) follow();
+    // a finger on him takes the plume off its sweep: the picture answers at once
+    if (near && sweeping) {
+      sweeping = false;
+      cancelAnimationFrame(raf);
+      raf = 0;
+      t = 1;
+      orb = [target[0], target[1]];
+    }
+    if (armed && visible) follow();
   };
 
   /* ---------- the sweep ---------- */
@@ -279,7 +307,9 @@
   };
 
   const run = () => {
-    if (calm.matches || !gl) return;
+    if (calm.matches || !gl || swept) return;
+    swept = true;
+    sweeping = true;
     const start = performance.now();
     const step = (now) => {
       const k = Math.min(1, (now - start) / DUR);
@@ -288,7 +318,8 @@
       if (k < 1) raf = requestAnimationFrame(step);
       else {
         raf = 0;
-        introDone = true;
+        sweeping = false;
+        armed = true;
         t = -1;
         plume = 0;
         orb = [target[0], target[1]];
@@ -320,25 +351,43 @@
       if (visible && !raf && t < 0) draw();
     }, { threshold: 0.15 });
     io.observe(box);
-    // the sweep waits for the opening to finish
-    const wait = html.dataset.intro ? 5200 : 900;
-    setTimeout(() => { if (visible) run(); }, wait);
+    /* The opening owns the screen; the picture behind it is ready the moment the curtain
+       starts to lift, so the sweep starts there and the plume answers a touch from that
+       same instant. No fixed wait: on a visit without the opening he is on the picture at
+       once, and a stuck opening still hands over at 9 s. */
+    const live = () => {
+      armed = true;
+      if (visible && !sweeping) run();
+    };
+    addEventListener("ke:intro-lift", live);
+    addEventListener("ke:intro-done", live);
+    if (!document.querySelector("[data-intro-box]")) setTimeout(live, 400);
+    else setTimeout(live, 4000);
+    // the metal pass needs its height field; it is not on the critical path
+    if ("requestIdleCallback" in window) requestIdleCallback(loadShade, { timeout: 2500 });
+    else setTimeout(loadShade, 1200);
     calm.addEventListener("change", () => { if (!raf) draw(); });
     // the canvas never takes a click; the pointer is tracked on the document
     const move = (e) => { const p = e.touches ? e.touches[0] : e; if (p) track(p.clientX, p.clientY); };
     document.addEventListener("pointermove", move, { passive: true });
     document.addEventListener("pointerdown", move, { passive: true });
     document.addEventListener("touchmove", move, { passive: true });
-    document.addEventListener("pointerleave", () => { hover = false; if (introDone) follow(); });
+    document.addEventListener("pointerleave", () => { hover = false; if (armed) follow(); });
     // a lifted finger lets go of him: the liquid goes back to the plain photograph
-    const release = () => { hover = false; if (introDone) follow(); else rest(); };
+    const release = () => { hover = false; if (armed) follow(); else rest(); };
     document.addEventListener("pointerup", release, { passive: true });
     document.addEventListener("pointercancel", release, { passive: true });
     document.addEventListener("touchend", release, { passive: true });
     document.addEventListener("touchcancel", release, { passive: true });
-    addEventListener("blur", () => { hover = false; if (introDone) follow(); });
+    addEventListener("blur", () => { hover = false; if (armed) follow(); });
   };
 
-  if (photo.complete && photo.naturalWidth) start();
-  else photo.addEventListener("load", start, { once: true });
+  /* The portrait paints first and the metal is built behind it: a phone should never wait
+     on a shader for the photograph to appear. */
+  const later = () => {
+    if ("requestIdleCallback" in window) requestIdleCallback(start, { timeout: 700 });
+    else setTimeout(start, 120);
+  };
+  if (photo.complete && photo.naturalWidth) later();
+  else photo.addEventListener("load", later, { once: true });
 })();
