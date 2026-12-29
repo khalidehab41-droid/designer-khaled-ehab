@@ -699,7 +699,7 @@ html[data-theme="dark"] .last::after {
   bottom: clamp(14px, 2.6vh, 30px);
   left: 50%;
   height: calc(var(--h) * 0.54);
-  aspect-ratio: 1000 / 1063;
+  aspect-ratio: 1385 / 1473;
   /* the bottom of the cutout dissolves into the page instead of ending on a hard line */
   -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
@@ -2607,10 +2607,11 @@ html[data-io="1"] .tech-card.in {
   }
 
   .who {
+    position: relative;
     width: min(calc((var(--h) - 390px) * 0.94), 88vw);
     min-width: 200px;
     height: auto;
-    aspect-ratio: 1000 / 1063;
+    aspect-ratio: 1385 / 1473;
     margin: 0 auto;
   }
 

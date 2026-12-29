@@ -172,7 +172,7 @@
     }
   };
 
-  shadeImg.src = "hero-shade.jpg?v=0275ef02";
+  shadeImg.src = "hero-shade.jpg?v=4770fa85";
   shadeImg.addEventListener("load", () => { if (gl) { upload(); if (!raf) draw(); } }, { once: true });
 
   const resize = () => {
@@ -203,6 +203,16 @@
 
   /* ---------- the plume follows the pointer ---------- */
 
+  /** At rest the photograph itself is shown: no canvas over him, nothing that looks painted on. */
+  const rest = () => {
+    canvas.classList.remove("on");
+    photo.classList.remove("behind");
+  };
+  const wake = () => {
+    canvas.classList.add("on");
+    photo.classList.add("behind");
+  };
+
   /** The plume sits under the pointer after the opening, and fades when it leaves him. */
   const follow = () => {
     if (raf || calm.matches || !gl || !introDone) return;
@@ -217,7 +227,7 @@
       draw();
       const still = Math.abs(dx) < 0.0015 && Math.abs(dy) < 0.0015;
       if (still && ((hover && Math.abs(plume - 1) < 0.006) || (!hover && plume < 0.006))) {
-        if (!hover) { plume = 0; draw(); }
+        if (!hover) { plume = 0; draw(); rest(); }
         raf = 0;
         return;
       }
@@ -236,7 +246,10 @@
     if (near) {
       target = [Math.min(1.05, Math.max(-0.05, u)), Math.min(1.05, Math.max(-0.05, v))];
     }
-    if (near !== hover) hover = near;
+    if (near !== hover) {
+      hover = near;
+      if (near && introDone) wake();
+    }
     if (introDone && visible) follow();
   };
 
@@ -281,6 +294,7 @@
         orb = [target[0], target[1]];
         draw();
         if (hover) follow();
+        else rest();
       }
     };
     cancelAnimationFrame(raf);
@@ -317,7 +331,7 @@
     document.addEventListener("touchmove", move, { passive: true });
     document.addEventListener("pointerleave", () => { hover = false; if (introDone) follow(); });
     // a lifted finger lets go of him: the liquid goes back to the plain photograph
-    const release = () => { hover = false; if (introDone) follow(); };
+    const release = () => { hover = false; if (introDone) follow(); else rest(); };
     document.addEventListener("pointerup", release, { passive: true });
     document.addEventListener("pointercancel", release, { passive: true });
     document.addEventListener("touchend", release, { passive: true });
