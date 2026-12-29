@@ -404,8 +404,24 @@
     setTimeout(gone, 240);
   };
 
-  const skip = () => {
+  // Skipping puts him at the top of the page. The gesture that skipped is also the
+  // gesture that would otherwise carry on scrolling, so it is held for half a second
+  // and the page is put back at the start.
+  let holdUntil = 0;
+  const guard = (e) => {
+    if (performance.now() > holdUntil) return;
+    if (e.cancelable) e.preventDefault();
+    scrollTo(0, 0);
+  };
+  const lockScroll = () => {
+    holdUntil = performance.now() + 550;
+    scrollTo(0, 0);
+  };
+
+  const skip = (e) => {
     if (over) return;
+    lockScroll();
+    if (e && e.cancelable) e.preventDefault();
     if (t >= T_FLIP) return finish();
     t = T_FLIP;
     speed = 2.4;
@@ -435,8 +451,12 @@
     events.forEach((n) => addEventListener(n, skip, { passive: true }));
     skipBtn.addEventListener("click", (e) => {
       e.stopPropagation();
+      e.preventDefault();
+      lockScroll();
       skip();
     });
+    addEventListener("wheel", guard, { passive: false });
+    addEventListener("touchmove", guard, { passive: false });
     raf = requestAnimationFrame(tick);
   };
 

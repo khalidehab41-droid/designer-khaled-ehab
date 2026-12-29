@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -42,7 +42,8 @@
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <script>
-  try { if (localStorage.getItem("ke-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
+  // dark violet is what a visitor meets first; the light theme is one tap away
+  try { document.documentElement.dataset.theme = localStorage.getItem("ke-theme") === "light" ? "light" : "dark"; } catch (e) {}
 </script>
 </head>
 <body>
@@ -194,7 +195,7 @@
       <h2 id="skills-title">What I work with</h2>
       <div class="split" data-layers>
         <div class="groups">
-          <div class="group" data-layer="frame"><div class="tech-card" aria-hidden="true"><div class="tiles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="edge"></span></div>
+          <div class="group" data-rise data-layer="frame"><div class="tech-card" aria-hidden="true"><div class="tiles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="edge"></span></div>
             <h3>Editing</h3>
             <p class="line">Where the story gets its pace.</p>
             <ul class="tools">
@@ -204,7 +205,7 @@
             </ul>
             <p class="quiet also">Cutting to the beat, hooks in the first second, captions that stay readable on a phone.</p>
           </div>
-          <div class="group" data-layer="timeline"><div class="tech-card" aria-hidden="true"><div class="tiles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="edge"></span></div>
+          <div class="group" data-rise data-layer="timeline"><div class="tech-card" aria-hidden="true"><div class="tiles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="edge"></span></div>
             <h3>Motion</h3>
             <p class="line">The titles and the movement between shots.</p>
             <ul class="tools">
@@ -214,7 +215,7 @@
             </ul>
             <p class="quiet also">Text that lands on the word, speed ramps, glows and light leaks, shapes that follow the cut.</p>
           </div>
-          <div class="group" data-layer="grade"><div class="tech-card" aria-hidden="true"><div class="tiles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="edge"></span></div>
+          <div class="group" data-rise data-layer="grade"><div class="tech-card" aria-hidden="true"><div class="tiles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="edge"></span></div>
             <h3>Colour and sound</h3>
             <p class="line">The last pass, where a clip starts to feel like a film.</p>
             <ul class="tools">
@@ -224,7 +225,7 @@
             </ul>
             <p class="quiet also">Blue grades, skin tones kept honest, sound cleaned and levelled before it is uploaded.</p>
           </div>
-          <div class="group" data-layer="all"><div class="tech-card" aria-hidden="true"><div class="tiles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="edge"></span></div>
+          <div class="group" data-rise data-layer="all"><div class="tech-card" aria-hidden="true"><div class="tiles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="edge"></span></div>
             <h3>Delivery</h3>
             <p class="line">Getting it out, in the shape each platform wants.</p>
             <ul class="tools">
@@ -284,7 +285,7 @@
       <h2 id="work-title" class="sr">Work</h2>
 
       <div class="stack">
-        <article class="look card" data-card style="--i:0;--bg:#241a4d;--fg:#f4f1ff;--accent:#b7a2ff">
+        <article class="look card" data-card data-rise style="--i:0;--bg:#241a4d;--fg:#f4f1ff;--accent:#b7a2ff">
           <header class="head">
             <h3><a href="#contact">Short-form edits</a></h3>
             <p>Vertical video</p>
@@ -307,7 +308,7 @@
           </div>
         </article>
 
-        <article class="look card" data-card style="--i:1;--bg:#8ed2e3;--fg:#0d2530;--accent:#0d2530">
+        <article class="look card" data-card data-rise style="--i:1;--bg:#8ed2e3;--fg:#0d2530;--accent:#0d2530">
           <header class="head">
             <h3><a href="#contact">Motion graphics</a></h3>
             <p>Titles and animation</p>
@@ -330,7 +331,7 @@
           </div>
         </article>
 
-        <article class="look card" data-card style="--i:2;--bg:#0b0b10;--fg:#f5f5f7;--accent:#c3bfd2">
+        <article class="look card" data-card data-rise style="--i:2;--bg:#0b0b10;--fg:#f5f5f7;--accent:#c3bfd2">
           <header class="head">
             <h3><a href="#contact">Brand videos</a></h3>
             <p>Story and grade</p>
@@ -357,28 +358,28 @@
       <div class="more">
         <h2>More builds</h2>
         <ul>
-          <li>
+          <li data-rise>
             <a href="#contact">
               <span class="name">Thumbnails</span>
               <span class="quiet">Covers that hold up small, in a feed.</span>
               <span class="thumb"><span class="thumb-art thumb-1"></span></span>
             </a>
           </li>
-          <li>
+          <li data-rise>
             <a href="#contact">
               <span class="name">Captions</span>
               <span class="quiet">Burned-in subtitles timed to the voice.</span>
               <span class="thumb"><span class="thumb-art thumb-2"></span></span>
             </a>
           </li>
-          <li>
+          <li data-rise>
             <a href="#contact">
               <span class="name">Reels</span>
               <span class="quiet">One idea, cut to fifteen seconds.</span>
               <span class="thumb"><span class="thumb-art thumb-3"></span></span>
             </a>
           </li>
-          <li>
+          <li data-rise>
             <a href="#contact">
               <span class="name">Motion tests</span>
               <span class="quiet">Small experiments with type and light.</span>
@@ -393,7 +394,7 @@
   <section id="education" class="wrap section education" data-tone="paper" aria-labelledby="education-title">
     <h2 id="education-title">Education</h2>
     <div class="sheets">
-      <article class="sheet-card">
+      <article class="sheet-card" data-rise>
         <div>
           <p class="quiet">Craft</p>
           <h3>Editing and motion</h3>
@@ -414,7 +415,7 @@
         </div>
       </article>
 
-      <article class="sheet-card">
+      <article class="sheet-card" data-rise>
         <div>
           <p class="quiet">Practice</p>
           <h3>Short-form content</h3>

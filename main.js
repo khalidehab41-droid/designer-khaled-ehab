@@ -314,6 +314,25 @@
     form.addEventListener("submit", (e) => e.preventDefault());
     update();
   }
+  const risers = document.querySelectorAll("[data-rise]");
+  if (risers.length) {
+    if (calm.matches) {
+      risers.forEach((c) => c.classList.add("in"));
+    } else if ("IntersectionObserver" in window) {
+      const rise = new IntersectionObserver((rows) => {
+        rows.forEach((r) => {
+          if (r.isIntersecting) {
+            r.target.classList.add("in");
+            rise.unobserve(r.target);
+          }
+        });
+      }, { rootMargin: "0px 0px -6% 0px", threshold: 0.08 });
+      risers.forEach((c) => rise.observe(c));
+    } else {
+      risers.forEach((c) => c.classList.add("in"));
+    }
+  }
+
   const techCards = document.querySelectorAll(".tech-card");
   if (techCards.length) {
     if (calm.matches) {
