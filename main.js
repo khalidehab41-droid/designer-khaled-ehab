@@ -1,0 +1,338 @@
+(() => {
+  "use strict";
+
+  const html = document.documentElement;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+  if (!calm.matches) html.dataset.motion = "full";
+
+  /* ---------- theme ---------- */
+
+  const themeBtn = document.querySelector("[data-theme-btn]");
+  const setLabel = () => {
+    const next = html.dataset.theme === "dark" ? "light" : "dark";
+    themeBtn.setAttribute("aria-label", `Switch to ${next} mode`);
+    themeBtn.title = `Switch to ${next} mode`;
+  };
+  setLabel();
+  themeBtn.addEventListener("click", () => {
+    const next = html.dataset.theme === "dark" ? "light" : "dark";
+    try {
+      localStorage.setItem("ke-theme", next);
+    } catch (e) {}
+    html.dataset.theme = next;
+    setLabel();
+    drawTurn();
+  });
+
+  /* ---------- header ---------- */
+
+  const bar = document.querySelector(".bar");
+  const pill = document.querySelector("[data-pill]");
+  const blob = document.querySelector("[data-blob]");
+  const bot = document.querySelector("[data-bot-box]");
+  const brand = document.querySelector("[data-brand]");
+  const links = [...document.querySelectorAll(".nav a[data-id]")];
+  const menuBtn = document.querySelector("[data-menu]");
+  const sheet = document.getElementById("site-menu");
+
+  const bands = [...document.querySelectorAll("[data-tone]")].filter((el) => el !== bar);
+  const nav = document.querySelector(".nav");
+  const spot = (id) => {
+    const target = links.find((a) => a.dataset.id === id && a.offsetWidth);
+    const box = pill.getBoundingClientRect();
+    const navBox = nav.getBoundingClientRect();
+    const b = (target || brand).getBoundingClientRect();
+    return {
+      x: b.left - navBox.left,
+      w: target ? b.width : 0,
+      mid: b.left - box.left + (target ? b.width / 2 : 27),
+      on: target ? 1 : 0,
+    };
+  };
+  const put = (s) => {
+    blob.style.transform = `translateX(${s.x}px)`;
+    blob.style.width = `${s.w}px`;
+    blob.style.opacity = String(s.on);
+    blob.style.visibility = s.on ? "visible" : "hidden";
+    bot.style.transform = `translateX(${s.mid}px)`;
+    bot.style.visibility = "visible";
+  };
+
+  const startOf = (id) => {
+    const lead = document.querySelector(`[data-leads="${id}"]`);
+    return (lead && lead.offsetHeight ? lead : document.getElementById(id))?.getBoundingClientRect().top ?? 1e9;
+  };
+
+  let here = null;
+  const readHeader = () => {
+    bar.dataset.top = String(scrollY < 40);
+
+    let tone = "paper";
+    for (const b of bands) {
+      if (b.getBoundingClientRect().top <= 44) tone = b.dataset.tone || "paper";
+    }
+    bar.dataset.tone = tone;
+
+    let id = "";
+    for (const n of ["about", "skills", "work", "education", "contact"]) {
+      if (startOf(n) < innerHeight * 0.45) id = n;
+    }
+    if (id !== here) {
+      here = id;
+      links.forEach((a) => (a.dataset.id === id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
+      put(spot(id));
+      if (id) {
+        bar.dataset.hop = "false";
+        requestAnimationFrame(() => (bar.dataset.hop = "true"));
+        setTimeout(() => (bar.dataset.hop = "false"), 700);
+      }
+    } else {
+      put(spot(id));
+    }
+  };
+
+  addEventListener("resize", () => {
+    readHeader();
+    readSkills();
+    measureTurn();
+    readCards();
+    readLit();
+  });
+
+  const openMenu = (on) => {
+    bar.dataset.open = String(on);
+    menuBtn.setAttribute("aria-expanded", String(on));
+    menuBtn.setAttribute("aria-label", on ? "Close menu" : "Open menu");
+    document.body.style.overflow = on ? "hidden" : "";
+  };
+  menuBtn.addEventListener("click", () => openMenu(bar.dataset.open !== "true"));
+  sheet.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => openMenu(false)));
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && bar.dataset.open === "true") {
+      openMenu(false);
+      menuBtn.focus();
+    }
+  });
+  matchMedia("(min-width: 961px)").addEventListener("change", (e) => e.matches && openMenu(false));
+
+  /* ---------- hero: the pointer finds the second layer ---------- */
+
+  const hero = document.querySelector(".hero");
+  const letters = [...document.querySelectorAll(".hero .first, .hero .last")];
+  const who = document.querySelector(".who");
+  const at = { x: 0, y: 0, r: 0, tr: 0, on: false };
+  let frame = 0;
+
+  const paint = () => {
+    for (const w of letters) {
+      const b = w.getBoundingClientRect();
+      w.style.setProperty("--px", `${at.x - b.left}px`);
+      w.style.setProperty("--py", `${at.y - b.top}px`);
+      w.style.setProperty("--pr", `${at.r}px`);
+    }
+    if (who) {
+      const b = who.getBoundingClientRect();
+      who.style.setProperty("--px", `${at.x - b.left}px`);
+      who.style.setProperty("--py", `${at.y - b.top}px`);
+      who.style.setProperty("--pr", `${at.r}px`);
+    }
+  };
+  const tick = () => {
+    const d = at.tr - at.r;
+    at.r += d * 0.16;
+    if (Math.abs(d) < 0.6) {
+      at.r = at.tr;
+      frame = 0;
+      paint();
+      return;
+    }
+    paint();
+    frame = requestAnimationFrame(tick);
+  };
+  const near = (e) => {
+    if (e.pointerType !== "mouse") return;
+    if (at.tr < 1) {
+      at.r = 0;
+      paint();
+    }
+    at.x = e.clientX;
+    at.y = e.clientY;
+    at.tr = innerHeight * 0.24;
+    if (!frame) frame = requestAnimationFrame(tick);
+  };
+  const away = () => {
+    at.tr = 0;
+    if (!frame) frame = requestAnimationFrame(tick);
+  };
+  if (!calm.matches && hero) {
+    hero.addEventListener("pointermove", near, { passive: true });
+    hero.addEventListener("pointerleave", away);
+  }
+
+  /* ---------- about: the words light up as they rise ---------- */
+
+  const lit = document.querySelector("[data-lit]");
+  let words = [];
+  if (lit) {
+    words = lit.textContent.trim().split(/\s+/);
+    lit.textContent = "";
+    words.forEach((w) => {
+      const s = document.createElement("span");
+      s.textContent = w + " ";
+      lit.appendChild(s);
+    });
+    words = [...lit.children];
+    if (!calm.matches) html.dataset.lit = "on";
+  }
+  const readLit = () => {
+    if (!lit || calm.matches) return;
+    const r = lit.getBoundingClientRect();
+    const start = innerHeight * 0.78;
+    const end = innerHeight * 0.52;
+    const p = clamp((start - r.top) / (start - end + r.height));
+    const n = words.length;
+    words.forEach((s, i) => s.classList.toggle("on", p > (i + 0.5) / n));
+  };
+
+  /* ---------- skills: which layer is being talked about ---------- */
+
+  const layers = document.querySelector("[data-layers]");
+  const groups = layers ? [...layers.querySelectorAll(".group")] : [];
+  const stage = layers ? layers.querySelector("[data-stage]") : null;
+  const small = matchMedia("(max-width: 900px)");
+  const readSkills = () => {
+    if (!stage) return;
+    const line = innerHeight * (small.matches ? 0.8 : 0.62);
+    let state = "closed";
+    for (const g of groups) if (g.getBoundingClientRect().top < line) state = g.dataset.layer;
+    if (small.matches && state !== "all" && state !== "closed") state = "frame";
+    if (stage.dataset.at !== state) stage.dataset.at = state;
+  };
+
+  /* ---------- WORK: the word grows until the screen is inside the K ---------- */
+
+  const turn = document.querySelector(".turn");
+  const canvas = turn ? turn.querySelector(".canvas") : null;
+  const ctx = canvas ? canvas.getContext("2d") : null;
+  const wordEl = turn ? turn.querySelector(".word") : null;
+  let tw = 0;
+  let th = 0;
+  let turnTop = 0;
+  let turnRange = 1;
+
+  const drawTurn = () => {
+    if (!ctx) return;
+    const p = clamp(turnProgress() * 1.5);
+    turn.dataset.tone = p > 0.9 ? "paper" : "night";
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = html.dataset.theme === "dark" ? "#1a1430" : "#f4f4f8";
+    ctx.globalAlpha = 1 - clamp((p - 1.02) / 0.3);
+    if (p >= 0.985) {
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
+    const family = getComputedStyle(wordEl).fontFamily;
+    const size = Math.min(tw * 0.36, th * 0.62);
+    ctx.font = `600 ${size}px ${family}`;
+    ctx.textBaseline = "alphabetic";
+    const full = ctx.measureText("WORK").width;
+    const cap = size * 0.7;
+    const fx = ctx.measureText("WOR").width + size * 0.135 - full / 2;
+    const grow = Math.pow(p, 1.6);
+    const z = Math.exp(Math.log(46) * grow);
+    const m = (z - 46) / (1 - 46);
+    const dpr = canvas.width / tw;
+    ctx.setTransform(z * dpr, 0, 0, z * dpr, (tw / 2 + fx * m - fx * z) * dpr, (th / 2) * dpr);
+    ctx.fillText("WORK", -full / 2, cap / 2);
+  };
+
+  const turnProgress = () => clamp((scrollY - turnTop) / turnRange);
+
+  const measureTurn = () => {
+    if (!canvas) return;
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    tw = canvas.clientWidth;
+    th = canvas.clientHeight;
+    canvas.width = Math.round(tw * dpr);
+    canvas.height = Math.round(th * dpr);
+    turnTop = turn.getBoundingClientRect().top + scrollY;
+    turnRange = Math.max(1, turn.offsetHeight - innerHeight);
+    drawTurn();
+  };
+  if (document.fonts) document.fonts.ready.then(measureTurn);
+
+  /* ---------- work: each sheet darkens under the next ---------- */
+
+  const cards = [...document.querySelectorAll("[data-card]")];
+  const readCards = () => {
+    cards.forEach((card, i) => {
+      const next = cards[i + 1];
+      if (!next) return;
+      const r = card.getBoundingClientRect();
+      const n = next.getBoundingClientRect();
+      const shade = clamp((r.top + r.height - n.top) / r.height) * 0.55;
+      card.style.setProperty("--shade", shade.toFixed(3));
+    });
+  };
+
+  /* ---------- contact: one sentence, then WhatsApp or email ---------- */
+
+  const form = document.querySelector("[data-form]");
+  const wa = document.querySelector("[data-whatsapp]");
+  const mail = document.querySelector("[data-email]");
+  const update = () => {
+    if (!form) return;
+    const name = form.querySelector("[data-name]").value.trim();
+    const need = form.querySelector("[data-need]").value;
+    const when = form.querySelector("[data-when]").value;
+    const more = form.querySelector("[data-more]").value.trim();
+    const text = [`Hi Khaled,${name ? ` I'm ${name}.` : ""} I need ${need} ${when}.`, more].filter(Boolean).join("\n\n");
+    const field = form.querySelector("[data-name]");
+    field.style.width = `${Math.max(9, field.value.length + 1)}ch`;
+    wa.href = `https://wa.me/201013552081?text=${encodeURIComponent(text)}`;
+    const subject = need === "a video editor on our team" ? "A role on our team" : "A project";
+    mail.href = `mailto:khalidehab41@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+  };
+  if (form) {
+    form.addEventListener("input", update);
+    form.addEventListener("submit", (e) => e.preventDefault());
+    update();
+  }
+  const copy = document.querySelector("[data-copy]");
+  if (copy) {
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText("khalidehab41@gmail.com");
+        copy.textContent = "Copied";
+        setTimeout(() => (copy.textContent = "Copy email"), 1800);
+      } catch (e) {
+        copy.textContent = "khalidehab41@gmail.com";
+      }
+    });
+  }
+
+  /* ---------- one scroll loop ---------- */
+
+  let queued = false;
+  const all = () => {
+    queued = false;
+    readHeader();
+    readSkills();
+    drawTurn();
+    readCards();
+    readLit();
+  };
+  const ask = () => {
+    if (!queued) {
+      queued = true;
+      requestAnimationFrame(all);
+    }
+  };
+  addEventListener("scroll", ask, { passive: true });
+  addEventListener("load", all);
+  all();
+  setTimeout(all, 400);
+})();

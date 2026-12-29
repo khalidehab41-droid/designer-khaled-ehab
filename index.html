@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khaled Ehab, video designer</title>
+<meta name="description" content="Khaled Ehab is a video designer in Egypt who cuts, grades and animates short-form video.">
+<meta name="theme-color" content="#e9e7f1">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script>
+  try { if (localStorage.getItem("ke-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
+</script>
+</head>
+<body>
+
+<div class="intro" data-intro-box>
+  <canvas class="intro-canvas" data-intro-canvas aria-hidden="true"></canvas>
+  <button class="intro-skip" data-intro-skip type="button">Skip intro</button>
+</div>
+
+<a class="btn skip" href="#main">Skip to content</a>
+
+<header class="bar" data-tone="paper" data-top="true" data-open="false">
+  <div class="pill" data-pill>
+    <span class="bot" data-bot-box aria-hidden="true">
+      <svg viewBox="0 0 44 42" aria-hidden="true">
+        <defs>
+          <linearGradient id="bot-steel" x1="0" y1="0" x2="0.35" y2="1">
+            <stop offset="0" stop-color="#ffffff"/>
+            <stop offset="0.45" stop-color="#d8d5e6"/>
+            <stop offset="1" stop-color="#8d87a8"/>
+          </linearGradient>
+        </defs>
+        <g data-bot="body">
+          <path d="M16 35h12l3.5 7h-19z" fill="#8d87a8"/>
+          <rect x="3.5" y="20" width="5" height="9" rx="2.5" fill="#8d87a8"/>
+          <rect x="35.5" y="20" width="5" height="9" rx="2.5" fill="#8d87a8"/>
+          <rect x="6.5" y="10" width="31" height="27" rx="11.5" fill="url(#bot-steel)"/>
+          <g class="bot-hair">
+            <circle cx="10.5" cy="13.5" r="4.6"/>
+            <circle cx="15" cy="8.8" r="5"/>
+            <circle cx="22" cy="6.8" r="5.6"/>
+            <circle cx="29" cy="8.8" r="5"/>
+            <circle cx="33.5" cy="13.5" r="4.6"/>
+            <circle cx="18" cy="12.6" r="4"/>
+            <circle cx="26" cy="12.6" r="4"/>
+          </g>
+          <rect x="10.5" y="18" width="23" height="13" rx="6.5" fill="#17102e"/>
+          <g class="bot-eyes" data-bot="eyes">
+            <rect x="15" y="21" width="4.2" height="7" rx="2.1"/>
+            <rect x="24.8" y="21" width="4.2" height="7" rx="2.1"/>
+          </g>
+        </g>
+      </svg>
+    </span>
+
+    <a class="brand" href="#top" data-brand aria-label="Khaled Ehab, home">
+      <svg class="mark" viewBox="0 0 38 18" fill="currentColor" aria-hidden="true">
+        <path d="M0 0V18H4V10L12 18H17L7 9L17 0H12L4 8V0ZM21 0V18H36V14H25V10H33V6H25V4H36V0Z"/>
+      </svg>
+      <span class="brand-name">Khaled Ehab</span>
+    </a>
+
+    <nav class="nav" aria-label="Main">
+      <span class="blob" data-blob aria-hidden="true"></span>
+      <a href="#about" data-id="about">About</a>
+      <a href="#skills" data-id="skills">Skills</a>
+      <a href="#work" data-id="work">Work</a>
+      <a href="#education" data-id="education">Education</a>
+    </nav>
+
+    <div class="side">
+      <button type="button" class="theme" data-theme-btn aria-label="Switch to dark mode" title="Switch to dark mode">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <mask id="theme-moon">
+            <rect width="24" height="24" fill="#fff"/>
+            <circle class="bite" cx="17" cy="7.5" r="6" fill="#000"/>
+          </mask>
+          <circle class="disc" cx="12" cy="12" r="5" fill="currentColor" mask="url(#theme-moon)"/>
+          <g class="rays" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>
+          </g>
+        </svg>
+      </button>
+      <a href="#contact" class="start">Start a project</a>
+      <button type="button" class="menu" data-menu aria-expanded="false" aria-controls="site-menu" aria-label="Open menu">
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+
+  <nav id="site-menu" class="sheet" aria-label="Menu">
+    <a href="#about">About</a>
+    <a href="#skills">Skills</a>
+    <a href="#work">Work</a>
+    <a href="#education">Education</a>
+    <div class="sheetEnd">
+      <a href="#contact" class="btn">Start a project</a>
+      <a href="mailto:khalidehab41@gmail.com" class="btn line">Email me</a>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+
+  <section class="hero" id="top" data-tone="paper" aria-label="Introduction">
+    <h1 class="name">
+      <span class="first" data-text="Khaled">Khaled</span>
+      <span class="last" data-text="Ehab">Ehab</span>
+    </h1>
+    <p class="role">Video Designer</p>
+    <div class="who">
+      <img class="photo" src="khaled.png" width="498" height="1368" alt="Khaled Ehab" fetchpriority="high">
+      <img class="graphic" src="khaled-graphic.png" width="498" height="1368" alt="" aria-hidden="true">
+    </div>
+    <p class="hero-pitch">I cut short-form video that holds attention: the edit, the motion and the grade, end to end.</p>
+    <div class="hero-actions">
+      <a class="btn" href="#work">See my work</a>
+      <a class="btn line" href="#contact">Start a project</a>
+    </div>
+  </section>
+
+  <div class="night-half" data-tone="night">
+
+    <section id="about" class="wrap section about" aria-labelledby="about-title">
+      <h2 id="about-title" class="sr">About</h2>
+      <p class="statement" data-lit>I'm a video designer from Egypt. I take a clip from the first cut to the last grade: the pacing, the titles, the sound and the colour.</p>
+      <div class="lower">
+        <dl class="facts">
+          <div>
+            <dt class="quiet">Based in</dt>
+            <dd>Egypt</dd>
+          </div>
+          <div>
+            <dt class="quiet">What I make</dt>
+            <dd>Short-form edits, motion graphics, brand videos</dd>
+          </div>
+          <div>
+            <dt class="quiet">Open to</dt>
+            <dd>Freelance edits and a studio role</dd>
+          </div>
+        </dl>
+        <div class="row about-actions">
+          <a class="btn" href="#contact">Get in touch</a>
+          <a class="btn line" href="#work">See my work</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="skills" class="wrap skills" aria-labelledby="skills-title">
+      <h2 id="skills-title">What I work with</h2>
+      <div class="split" data-layers>
+        <div class="groups">
+          <div class="group" data-layer="frame">
+            <h3>Editing</h3>
+            <p class="line">Where the story gets its pace.</p>
+            <ul class="tools">
+              <li>CapCut</li>
+              <li>Premiere Pro</li>
+              <li>DaVinci Resolve</li>
+            </ul>
+            <p class="quiet also">Cutting to the beat, hooks in the first second, captions that stay readable on a phone.</p>
+          </div>
+          <div class="group" data-layer="timeline">
+            <h3>Motion</h3>
+            <p class="line">The titles and the movement between shots.</p>
+            <ul class="tools">
+              <li>After Effects</li>
+              <li>Keyframes</li>
+              <li>Zoom transitions</li>
+            </ul>
+            <p class="quiet also">Text that lands on the word, speed ramps, glows and light leaks, shapes that follow the cut.</p>
+          </div>
+          <div class="group" data-layer="grade">
+            <h3>Colour and sound</h3>
+            <p class="line">The last pass, where a clip starts to feel like a film.</p>
+            <ul class="tools">
+              <li>Lumetri</li>
+              <li>LUTs</li>
+              <li>Audition</li>
+            </ul>
+            <p class="quiet also">Blue grades, skin tones kept honest, sound cleaned and levelled before it is uploaded.</p>
+          </div>
+          <div class="group" data-layer="all">
+            <h3>Delivery</h3>
+            <p class="line">Getting it out, in the shape each platform wants.</p>
+            <ul class="tools">
+              <li>TikTok</li>
+              <li>Instagram</li>
+              <li>YouTube</li>
+              <li>Photoshop</li>
+            </ul>
+            <p class="quiet also">Thumbnails, vertical and square versions, export settings that survive the upload.</p>
+          </div>
+        </div>
+        <div class="stage" data-stage data-at="frame" aria-hidden="true">
+          <div class="scene">
+            <div class="panel-sheet timeline" data-sheet="timeline">
+              <p class="tab">Timeline</p>
+              <ul>
+                <li>V1</li>
+                <li>V2</li>
+                <li>A1</li>
+                <li>A2</li>
+              </ul>
+            </div>
+            <div class="panel-sheet grade" data-sheet="grade">
+              <p class="tab">Grade</p>
+              <ul>
+                <li><b>LIFT</b> +12</li>
+                <li><b>GAMMA</b> 1.04</li>
+                <li><b>GAIN</b> +6</li>
+                <li><b>TEMP</b> 5200K</li>
+                <li><b>SAT</b> 112</li>
+                <li><b>LUT</b> teal-night</li>
+              </ul>
+            </div>
+            <div class="panel-sheet frame" data-sheet="frame">
+              <div class="still still-1"></div>
+              <span class="play" aria-hidden="true"></span>
+              <span class="tc">0:00 / 0:30</span>
+              <div class="bar-time"><i></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="turn" data-tone="night" data-leads="work">
+    <div class="stage-turn">
+      <p class="word" aria-hidden="true">WORK</p>
+      <canvas class="canvas" aria-hidden="true"></canvas>
+    </div>
+  </div>
+
+  <section id="work" class="work" data-tone="paper" aria-labelledby="work-title">
+    <div class="wrap">
+      <h2 id="work-title" class="sr">Work</h2>
+
+      <div class="stack">
+        <article class="look card" data-card style="--i:0;--bg:#241a4d;--fg:#f4f1ff;--accent:#b7a2ff">
+          <header class="head">
+            <h3><a href="#contact">Short-form edits</a></h3>
+            <p>Vertical video</p>
+          </header>
+          <div class="text">
+            <p class="summary">Cuts made for a phone screen. A hook in the first second, a beat that never sags, captions that read at a glance.</p>
+            <p class="quiet made">CapCut, Premiere Pro, After Effects</p>
+            <div class="row links">
+              <a class="btn" href="#contact">Talk about an edit</a>
+              <a class="btn line" href="#contact">See a reel</a>
+            </div>
+          </div>
+          <div class="media">
+            <div class="still still-1">
+              <span class="ghost">REEL</span>
+              <span class="play" aria-hidden="true"></span>
+              <span class="tc">0:00 / 0:30</span>
+              <div class="bar-time"><i></i></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="look card" data-card style="--i:1;--bg:#8ed2e3;--fg:#0d2530;--accent:#0d2530">
+          <header class="head">
+            <h3><a href="#contact">Motion graphics</a></h3>
+            <p>Titles and animation</p>
+          </header>
+          <div class="text">
+            <p class="summary">Titles, lower thirds and animated logos that move with the edit instead of sitting on top of it.</p>
+            <p class="quiet made">After Effects, keyframes, shape layers</p>
+            <div class="row links">
+              <a class="btn" href="#contact">Talk about a title</a>
+              <a class="btn line" href="#contact">See a sample</a>
+            </div>
+          </div>
+          <div class="media">
+            <div class="still still-2">
+              <span class="ghost">TITLES</span>
+              <span class="play" aria-hidden="true"></span>
+              <span class="tc">0:00 / 0:30</span>
+              <div class="bar-time"><i></i></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="look card" data-card style="--i:2;--bg:#0b0b10;--fg:#f5f5f7;--accent:#c3bfd2">
+          <header class="head">
+            <h3><a href="#contact">Brand videos</a></h3>
+            <p>Story and grade</p>
+          </header>
+          <div class="text">
+            <p class="summary">A product or a person, filmed and cut into something a brand can post. Colour, sound and a finish that looks paid for.</p>
+            <p class="quiet made">DaVinci Resolve, Lumetri, Audition</p>
+            <div class="row links">
+              <a class="btn" href="#contact">Talk about a film</a>
+              <a class="btn line" href="#contact">See the work</a>
+            </div>
+          </div>
+          <div class="media">
+            <div class="still still-3">
+              <span class="ghost">FILM</span>
+              <span class="play" aria-hidden="true"></span>
+              <span class="tc">0:00 / 0:30</span>
+              <div class="bar-time"><i></i></div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="more">
+        <h2>More work</h2>
+        <ul>
+          <li>
+            <a href="#contact">
+              <span class="name">Thumbnails</span>
+              <span class="quiet">Covers that hold up small, in a feed.</span>
+              <span class="thumb"><span class="thumb-art thumb-1"></span></span>
+            </a>
+          </li>
+          <li>
+            <a href="#contact">
+              <span class="name">Captions</span>
+              <span class="quiet">Burned-in subtitles timed to the voice.</span>
+              <span class="thumb"><span class="thumb-art thumb-2"></span></span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="education" class="wrap section education" data-tone="paper" aria-labelledby="education-title">
+    <h2 id="education-title">Education</h2>
+    <div class="sheets">
+      <article class="sheet-card">
+        <div>
+          <p class="quiet">Craft</p>
+          <h3>Editing and motion</h3>
+          <p class="from">Learned by doing: CapCut first, then keyframes, transitions and the grade.</p>
+        </div>
+        <ul class="points">
+          <li>Cut my own edits and posted them daily.</li>
+          <li>Studied pacing, hooks and colour from the videos I liked most.</li>
+        </ul>
+        <div class="time">
+          <p class="when">Ongoing</p>
+          <div class="parts">
+            <div style="flex-grow:4">
+              <span class="blocks" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              Edits every week
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="sheet-card">
+        <div>
+          <p class="quiet">Practice</p>
+          <h3>Short-form content</h3>
+          <p class="from">A TikTok page of my own, where every format gets tested on a real audience.</p>
+        </div>
+        <ul class="points">
+          <li>Posting short edits built around a hook and a beat.</li>
+          <li>Watching what keeps people to the end, then cutting it tighter.</li>
+        </ul>
+        <div class="time">
+          <p class="when">Ongoing</p>
+          <div class="parts">
+            <div style="flex-grow:5">
+              <span class="blocks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+              Daily posts
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+</main>
+
+<div class="contact-wrap" data-tone="night">
+  <section id="contact" class="wrap inner" aria-labelledby="contact-title">
+    <h2 id="contact-title">Start a project</h2>
+    <div class="columns">
+      <form class="form" data-form>
+        <p class="sentence">
+          Hi Khaled, I'm
+          <input aria-label="Your name" autocomplete="name" placeholder="your name" maxlength="60" data-name>
+          . I need
+          <select aria-label="What you need" data-need>
+            <option>a short-form edit</option>
+            <option>motion graphics</option>
+            <option>a brand video</option>
+            <option>a YouTube edit</option>
+            <option>a video editor on our team</option>
+          </select>
+          <select aria-label="When you need it" data-when>
+            <option>as soon as possible</option>
+            <option selected>within a month</option>
+            <option>within three months</option>
+            <option>with no rush</option>
+          </select>
+          .
+        </p>
+        <label class="more-field">
+          <span>Anything else I should know (optional)</span>
+          <textarea rows="3" maxlength="900" data-more></textarea>
+        </label>
+        <div class="row">
+          <a class="btn" data-whatsapp href="https://wa.me/201013552081" target="_blank" rel="noopener noreferrer">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm5.6 14.2c-.2.6-1.2 1.2-1.7 1.3-.5 0-1 .1-1.7-.2a11 11 0 0 1-4.4-3.1 8 8 0 0 1-1.6-2.9c-.1-.6.2-1.2.5-1.5.2-.2.4-.3.6-.3h.5c.2 0 .3 0 .5.4l.7 1.6c0 .2 0 .3-.1.5l-.4.5c-.1.2-.2.3 0 .5a8 8 0 0 0 3.4 2.9c.2 0 .4.1.5-.1l.6-.7c.2-.2.3-.2.5-.1l1.6.8c.2.1.3.2.3.3 0 .1 0 .4-.1.7Z"/></svg>
+            Send on WhatsApp
+          </a>
+          <a class="btn line" data-email href="mailto:khalidehab41@gmail.com">Send by email</a>
+        </div>
+        <p class="quiet note">Your message opens in WhatsApp or your mail app, ready to send. This site keeps nothing.</p>
+      </form>
+
+      <div class="direct">
+        <p>I'm in Egypt, open to freelance edits and to a studio that needs another pair of hands on the timeline.</p>
+        <a class="mail" href="mailto:khalidehab41@gmail.com">khalidehab41@gmail.com</a>
+        <button type="button" class="copy" data-copy>Copy email</button>
+        <ul class="ways">
+          <li>
+            <a href="https://wa.me/201013552081" target="_blank" rel="noopener noreferrer">
+              <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm5.6 14.2c-.2.6-1.2 1.2-1.7 1.3-.5 0-1 .1-1.7-.2a11 11 0 0 1-4.4-3.1 8 8 0 0 1-1.6-2.9c-.1-.6.2-1.2.5-1.5.2-.2.4-.3.6-.3h.5c.2 0 .3 0 .5.4l.7 1.6c0 .2 0 .3-.1.5l-.4.5c-.1.2-.2.3 0 .5a8 8 0 0 0 3.4 2.9c.2 0 .4.1.5-.1l.6-.7c.2-.2.3-.2.5-.1l1.6.8c.2.1.3.2.3.3 0 .1 0 .4-.1.7Z"/></svg>
+              <span>WhatsApp</span>
+              <span class="quiet">+20 101 355 2081</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.tiktok.com/@khaledehab238" target="_blank" rel="noopener noreferrer">
+              <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 5.8a5 5 0 0 1-3-2.8h-2.9v11.2a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V8.7a5.6 5.6 0 1 0 4.7 5.5V8.9a8 8 0 0 0 3.9 1V7a5 5 0 0 1-.9-1.2Z"/></svg>
+              <span>TikTok</span>
+              <span class="quiet">@khaledehab238</span>
+            </a>
+          </li>
+          <li>
+            <a href="mailto:khalidehab41@gmail.com">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>
+              <span>Email</span>
+              <span class="quiet">khalidehab41@gmail.com</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="wrap end">
+      <p class="quiet">Khaled Ehab, Egypt</p>
+      <nav aria-label="Footer">
+        <a href="#about">About</a>
+        <a href="#skills">Skills</a>
+        <a href="#work">Work</a>
+        <a href="#education">Education</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+    <p class="big-word" aria-hidden="true"><span>Khaled</span> <span>Ehab</span></p>
+  </footer>
+</div>
+
+<script src="intro.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
