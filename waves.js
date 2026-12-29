@@ -117,9 +117,22 @@
     if (!raf) raf = requestAnimationFrame(tick);
   };
 
+  // the portrait owns its own patch: over him, only the liquid on him answers
+  let who = null;
+  const overWho = (cx, cy) => {
+    if (!who) who = document.querySelector("[data-portrait]") || document.querySelector("[data-who]");
+    if (!who) return false;
+    const b = who.getBoundingClientRect();
+    return cx >= b.left && cx <= b.right && cy >= b.top && cy <= b.bottom;
+  };
+
   function place(cx, cy) {
     const r = cv.getBoundingClientRect();
     if (!r.width || !r.height) return;
+    if (overWho(cx, cy)) {
+      pull.on = false;
+      return;
+    }
     const u = (cx - r.left) / r.width;
     const v = (cy - r.top) / r.height;
     if (u < -0.1 || u > 1.1 || v < -0.1 || v > 1.1) {

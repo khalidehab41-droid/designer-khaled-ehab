@@ -816,19 +816,20 @@ html[data-theme="dark"] .last::after {
   }
 
   .first {
-    top: calc(var(--h) * 0.11);
+    /* never let the headline slide under the pill bar on a short phone */
+    top: max(calc(var(--h) * 0.11), 98px);
     right: auto;
     left: 5vw;
   }
 
   .last {
-    top: calc(var(--h) * 0.11 + 16vw);
+    top: calc(max(calc(var(--h) * 0.11), 98px) + 16vw);
     left: 5vw;
   }
 
   .role {
     left: 5.6vw;
-    top: calc(var(--h) * 0.11 + 34vw);
+    top: calc(max(calc(var(--h) * 0.11), 98px) + 34vw);
     font-size: 18px;
   }
 
@@ -2397,5 +2398,18 @@ html[data-intro] {
     order: 2;
     transform: perspective(900px) rotateX(46deg) rotateZ(-26deg);
     margin-top: 20px;
+  }
+}
+@media (max-width: 720px) {
+  .violet-stage .skills .group,
+  .violet-stage .skills .group h3,
+  .violet-stage .skills .group .line,
+  .violet-stage .skills .group .also,
+  .violet-stage .skills .group .tools {
+    text-align: left;
+    justify-items: start;
+  }
+  .violet-stage .skills .group .tools {
+    justify-content: flex-start;
   }
 }
