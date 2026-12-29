@@ -1,12 +1,26 @@
-/* The opening: a wall of small steel blocks with the KE mark standing out of it,
-   then the wall drops away and the page is behind it. Plays once per session. */
+/* The opening, timed off the reference recording (30 fps):
+   0.00-2.55  night-side Earth: the limb across the top, city lights below
+   2.55-3.05  the planet goes dark
+   3.05-3.40  a wireframe floor fades up out of the dark
+   3.50-4.35  K assembles out of metal blocks, column by column
+   4.30-5.15  E assembles the same way, overlapping the end of K
+   5.15-6.10  the mark stands; the violet glow breathes under it
+   6.10-6.50  the dark screen lifts into the light page
+   Plays once per session; skip with any input, the button, or ?intro=0.
+   ?intro=1&hold=4.2 draws one frame at that second (used for screenshots). */
 (() => {
   "use strict";
 
-  const END = 5.2; // seconds, whole opening
-  const OPEN = 2.9; // the wall starts to fall away here
-  const RISE = 0.55; // first block column starts to stand up
-  const STEP = 0.7; // time the standing up takes, left to right
+  const T_EARTH_OUT = 2.55; // the planet starts to go
+  const T_BLACK = 3.05; // fully black
+  const T_GRID = 3.05; // the floor starts to fade up
+  const T_K = 3.5; // K's first block leaves
+  const T_E = 4.3; // E follows
+  const T_HOLD = 5.15; // both letters are up
+  const T_FLIP = 6.1; // the screen lifts into the page
+  const T_END = 6.5;
+  const FALL = 0.30; // one block's fall
+  const LIFT = 1.55; // how far above its slot a block starts, in cells
 
   const box = document.querySelector("[data-intro-box]");
   if (!box) return;
@@ -16,8 +30,11 @@
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   let asked = null;
+  let hold = null;
   try {
-    asked = new URLSearchParams(location.search).get("intro");
+    const q = new URLSearchParams(location.search);
+    asked = q.get("intro");
+    if (q.get("hold")) hold = parseFloat(q.get("hold"));
   } catch (e) {}
   let seen = false;
   try {
@@ -41,50 +58,125 @@
   const ctx = canvas.getContext("2d");
   if (!ctx) return gone();
 
+  const scene = document.createElement("canvas");
+  const sctx = scene.getContext("2d");
+
   let w = 0;
   let h = 0;
   let dpr = 1;
-  let wall = null; // the block wall, drawn once
-  let mark = null; // the letters standing out of it
   let t = 0;
   let last = 0;
   let raf = 0;
   let speed = 1;
   let over = false;
 
-  const scene = document.createElement("canvas");
-  const sctx = scene.getContext("2d");
+  let earth = null; // the planet
+  let blocks = []; // the mark, as blocks on a cell grid
+  let strays = []; // loose blocks that fall around it
+  let glow = null; // the blurred violet silhouette behind the mark
+  let gridCv = null; // the floor
+  let cell = 0;
+  let markW = 0;
+  let markH = 0;
+  let markX = 0;
+  let markY = 0;
 
-  /* ---------- the pieces, drawn once ---------- */
+  const earthImg = new Image();
+  earthImg.decoding = "async";
+  earthImg.src = "earth.jpg";
+  earthImg.onload = () => {
+    earth = earthImg;
+  };
 
-  function tiles(size, light) {
-    // one repeating patch of blocks: a light top with a darker rim and a grout line
-    const cell = size;
-    const c = document.createElement("canvas");
-    c.width = c.height = cell * 6;
-    const g = c.getContext("2d");
-    let seed = 11;
-    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    g.fillStyle = light ? "#3b3654" : "#151122";
-    g.fillRect(0, 0, c.width, c.height);
-    for (let i = 0; i < 6; i++)
-      for (let j = 0; j < 6; j++) {
-        const v = rnd();
-        const x = i * cell;
-        const y = j * cell;
-        if (light) {
-          const l = 74 + v * 14;
-          g.fillStyle = `hsl(252 8% ${l}%)`;
-        } else {
-          const l = 15 + v * 8;
-          g.fillStyle = `hsl(252 22% ${l}%)`;
+  const ease = (x) => 1 - Math.pow(1 - x, 3);
+  const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+
+  /* ---------- the mark: KE cut into a cell grid ---------- */
+
+  function buildMark() {
+    const size = Math.min(h * 0.46, w * 0.36); // cap height
+    const font = `800 ${size}px "Hubot Sans", "Helvetica Neue", Arial, sans-serif`;
+    const probe = document.createElement("canvas").getContext("2d");
+    probe.font = font;
+    const text = "KE";
+    const tw = probe.measureText(text).width;
+    const pad = size * 0.12;
+    const cw = Math.ceil(tw + pad * 2);
+    const ch = Math.ceil(size + pad * 2);
+
+    const mask = document.createElement("canvas");
+    mask.width = cw;
+    mask.height = ch;
+    const mg = mask.getContext("2d");
+    mg.font = font;
+    mg.fillStyle = "#fff";
+    mg.textBaseline = "alphabetic";
+    mg.fillText(text, pad, pad + size * 0.76);
+    const px = mg.getImageData(0, 0, cw, ch).data;
+
+    cell = Math.max(5, Math.round(size / 12)); // twelve blocks tall
+    const cols = Math.ceil(cw / cell);
+    const rows = Math.ceil(ch / cell);
+    const out = [];
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < cols; i++) {
+        let hits = 0;
+        let n = 0;
+        for (let sy = 0; sy < 4; sy++) {
+          for (let sx = 0; sx < 4; sx++) {
+            const x = Math.min(cw - 1, Math.round(i * cell + (sx + 0.5) * cell / 4));
+            const y = Math.min(ch - 1, Math.round(j * cell + (sy + 0.5) * cell / 4));
+            n++;
+            if (px[(y * cw + x) * 4 + 3] > 128) hits++;
+          }
         }
-        g.fillRect(x + 1, y + 1, cell - 2, cell - 2);
-        // the lit top edge of each block
-        g.fillStyle = light ? "rgba(255,255,255,.28)" : "rgba(255,255,255,.05)";
-        g.fillRect(x + 1, y + 1, cell - 2, Math.max(1, cell * 0.1));
+        if (hits / n > 0.45) out.push({ i, j });
       }
-    return c;
+    }
+
+    // which letter a block belongs to, so E can wait for K
+    const split = cw * 0.5;
+    const firstCol = [Infinity, Infinity];
+    out.forEach((b) => {
+      b.letter = b.i * cell < split ? 0 : 1;
+      firstCol[b.letter] = Math.min(firstCol[b.letter], b.i);
+    });
+    // order: left to right inside each letter, with a little scatter
+    out.forEach((b) => {
+      b.delay = (b.i - firstCol[b.letter]) * 0.035 + Math.random() * 0.06;
+    });
+    blocks = out;
+
+    markW = cols * cell;
+    markH = rows * cell;
+    markX = (w - markW) / 2;
+    markY = h * (w < h ? 0.5 : 0.5) - markH * (w < h ? 0.5 : 0.56);
+
+    // loose blocks: they fall first and fade, as if the mark were dropping into place
+    strays = [];
+    for (let k = 0; k < 16; k++) {
+      const side = Math.random() < 0.5 ? -1 : 1;
+      strays.push({
+        x: side < 0
+          ? markX - cell * (1.2 + Math.random() * 2.4)
+          : markX + markW + cell * (0.4 + Math.random() * 2.4),
+        y: markY + markH * (0.35 + Math.random() * 0.75),
+        delay: Math.random() * 0.5,
+        spin: (Math.random() - 0.5) * 0.5,
+        size: cell * (0.8 + Math.random() * 0.5),
+      });
+    }
+
+    // the violet halo: the whole silhouette, blurred once
+    glow = document.createElement("canvas");
+    glow.width = Math.round(markW + cell * 8);
+    glow.height = Math.round(markH + cell * 8);
+    const gg = glow.getContext("2d");
+    gg.filter = `blur(${Math.round(cell * 1.5)}px)`;
+    gg.fillStyle = "rgba(122,84,255,.85)";
+    blocks.forEach((b) => {
+      gg.fillRect(cell * 4 + b.i * cell, cell * 4 + b.j * cell, cell, cell);
+    });
   }
 
   function build() {
@@ -96,130 +188,211 @@
     canvas.height = scene.height = Math.round(h * d);
     ctx.setTransform(d, 0, 0, d, 0, 0);
     sctx.setTransform(d, 0, 0, d, 0, 0);
-
-    const cell = Math.max(14, Math.round(Math.min(w, h * 1.6) / 58));
-    const patch = tiles(cell, false);
-    const light = tiles(cell, true);
-
-    // the wall
-    wall = document.createElement("canvas");
-    wall.width = canvas.width;
-    wall.height = canvas.height;
-    const wg = wall.getContext("2d");
-    wg.setTransform(d, 0, 0, d, 0, 0);
-    wg.fillStyle = wg.createPattern(patch, "repeat");
-    wg.fillRect(0, 0, w, h);
-    // a soft light behind where the letters stand, and dark corners
-    const glow = wg.createRadialGradient(w * 0.5, h * 0.5, 0, w * 0.5, h * 0.5, Math.max(w, h) * 0.62);
-    glow.addColorStop(0, "rgba(120,104,190,.30)");
-    glow.addColorStop(0.45, "rgba(40,32,80,.12)");
-    glow.addColorStop(1, "rgba(0,0,0,.72)");
-    wg.fillStyle = glow;
-    wg.fillRect(0, 0, w, h);
-
-    // the letters
-    mark = document.createElement("canvas");
-    mark.width = canvas.width;
-    mark.height = canvas.height;
-    const mg = mark.getContext("2d");
-    mg.setTransform(d, 0, 0, d, 0, 0);
-    const size = Math.min(w * 0.42, h * 0.62);
-    mg.font = `800 ${size}px "Hubot Sans", "Helvetica Neue", Arial, sans-serif`;
-    mg.textAlign = "center";
-    mg.textBaseline = "middle";
-    const text = "KE";
-    const cx = w * 0.5;
-    const cy = h * 0.5;
-
-    // the block sides, stepping back down and to the right
-    const step = Math.max(1.5, size * 0.013);
-    for (let i = 9; i >= 1; i--) {
-      mg.fillStyle = i > 5 ? "#171226" : "#2b1f63";
-      mg.fillText(text, cx + i * step * 0.5, cy + i * step);
-    }
-    // the lit face, made of blocks
-    mg.save();
-    mg.shadowColor = "rgba(116,86,255,.5)";
-    mg.shadowBlur = size * 0.16;
-    mg.fillStyle = mg.createPattern(light, "repeat");
-    mg.fillText(text, cx, cy);
-    mg.restore();
-    // and a violet line where the face meets the side
-    mg.strokeStyle = "rgba(126,96,255,.55)";
-    mg.lineWidth = Math.max(1, size * 0.007);
-    mg.strokeText(text, cx + step * 0.3, cy + step * 0.5);
-
-    draw();
+    buildGrid();
+    buildMark();
   }
 
-  /* ---------- the opening, frame by frame ---------- */
+  /* ---------- the planet ---------- */
 
-  const ease = (x) => 1 - Math.pow(1 - x, 3);
+  function drawEarth(time) {
+    if (!earth) {
+      sctx.fillStyle = "#000";
+      sctx.fillRect(0, 0, w, h);
+      return;
+    }
+    const a = clamp01(time / 0.55) * (1 - clamp01((time - T_EARTH_OUT) / (T_BLACK - T_EARTH_OUT)));
+    if (a <= 0) {
+      sctx.fillStyle = "#000";
+      sctx.fillRect(0, 0, w, h);
+      return;
+    }
+    const push = 1.055 - 0.045 * clamp01(time / T_BLACK); // a slow drift in
+    const scale = Math.max(w / earth.width, h / earth.height) * push;
+    const dw = earth.width * scale;
+    const dh = earth.height * scale;
+    const dx = (w - dw) / 2;
+    const dy = (h - dh) / 2 - dh * 0.012 * (1 - clamp01(time / T_BLACK));
+    sctx.fillStyle = "#000";
+    sctx.fillRect(0, 0, w, h);
+    sctx.globalAlpha = a;
+    sctx.drawImage(earth, dx, dy, dw, dh);
+    sctx.globalAlpha = 1;
+  }
+
+  /* ---------- the floor ---------- */
+
+  function buildGrid() {
+    // the floor, drawn once: it is a plane running away from the camera, no horizon in frame
+    gridCv = document.createElement("canvas");
+    gridCv.width = Math.round(w * dpr);
+    gridCv.height = Math.round(h * dpr);
+    const g = gridCv.getContext("2d");
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = "#151223";
+    g.fillRect(0, 0, w, h);
+    const vx = w / 2;
+    const vy = -h * 0.14;
+    const f = h - vy;
+    g.lineWidth = 1;
+    for (let k = -44; k <= 44; k++) {
+      g.strokeStyle = `rgba(168,170,198,${0.26 - 0.0038 * Math.abs(k)})`;
+      g.beginPath();
+      g.moveTo(vx + k * w * 0.006, vy);
+      g.lineTo(vx + k * w * 0.052, h);
+      g.stroke();
+    }
+    for (let z = 1; z <= 64; z++) {
+      const y = vy + f / z;
+      if (y > h + 1) continue;
+      g.strokeStyle = `rgba(168,170,198,${0.16 + 0.28 * Math.min(1, z / 10)})`;
+      g.beginPath();
+      g.moveTo(0, y);
+      g.lineTo(w, y);
+      g.stroke();
+    }
+    // a violet pool of light sitting under where the mark will stand
+    const vg = g.createRadialGradient(w / 2, h * 0.55, 0, w / 2, h * 0.55, Math.max(w, h) * 0.55);
+    vg.addColorStop(0, "rgba(96,66,205,.34)");
+    vg.addColorStop(0.5, "rgba(52,34,120,.16)");
+    vg.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = vg;
+    g.fillRect(0, 0, w, h);
+    // and the plane thins out into the dark towards the top of the frame
+    const fade = g.createLinearGradient(0, 0, 0, h * 0.30);
+    fade.addColorStop(0, "rgba(10,8,18,1)");
+    fade.addColorStop(0.5, "rgba(10,8,18,.55)");
+    fade.addColorStop(1, "rgba(10,8,18,0)");
+    g.globalCompositeOperation = "destination-out";
+    g.fillStyle = fade;
+    g.fillRect(0, 0, w, h * 0.30);
+    g.globalCompositeOperation = "source-over";
+    // the corners stay dark
+    const vig = g.createRadialGradient(w / 2, h * 0.55, Math.min(w, h) * 0.2, w / 2, h * 0.55, Math.max(w, h) * 0.85);
+    vig.addColorStop(0, "rgba(0,0,0,0)");
+    vig.addColorStop(1, "rgba(0,0,0,.45)");
+    g.fillStyle = vig;
+    g.fillRect(0, 0, w, h);
+  }
+
+  function drawGrid(alpha) {
+    if (alpha <= 0 || !gridCv) return;
+    sctx.save();
+    sctx.globalAlpha = alpha;
+    sctx.drawImage(gridCv, 0, 0, w, h);
+    sctx.restore();
+  }
+
+  /* ---------- the blocks ---------- */
+
+  function drawBlock(x, y, s, alpha, tilt) {
+    if (alpha <= 0) return;
+    sctx.save();
+    sctx.globalAlpha = alpha;
+    // the violet shadow, down and to the right
+    sctx.fillStyle = "rgba(74,50,186,.85)";
+    sctx.fillRect(x + s * 0.15, y + s * 0.19, s * 0.98, s * 0.98);
+    // the metal face
+    const g = sctx.createLinearGradient(x, y, x + s * 0.4, y + s);
+    g.addColorStop(0, "#f4f5f8");
+    g.addColorStop(0.42, "#d5d7e1");
+    g.addColorStop(1, "#a9acbd");
+    sctx.fillStyle = g;
+    sctx.fillRect(x, y, s * 0.98, s * 0.98);
+    // a lit top edge and a violet edge along the bottom
+    sctx.fillStyle = "rgba(255,255,255,.85)";
+    sctx.fillRect(x, y, s * 0.98, Math.max(1, s * 0.09));
+    sctx.fillStyle = "rgba(120,86,255,.5)";
+    sctx.fillRect(x, y + s * 0.88, s * 0.98, Math.max(1, s * 0.09));
+    // the grout that makes it read as one block of many
+    sctx.strokeStyle = "rgba(28,24,44,.28)";
+    sctx.lineWidth = Math.max(1, s * 0.05);
+    sctx.strokeRect(x + s * 0.02, y + s * 0.02, s * 0.94, s * 0.94);
+    sctx.restore();
+  }
+
+  function drawMark(time) {
+    // how far the whole thing has come together
+    const prog = clamp01((time - T_K) / (T_HOLD - T_K));
+    if (prog <= 0) return;
+
+    // the halo behind
+    if (glow) {
+      const breathe = 0.55 + 0.45 * Math.sin(time * 2.2);
+      sctx.save();
+      sctx.globalAlpha = 0.30 * prog * (0.75 + 0.25 * breathe);
+      sctx.drawImage(glow, markX - cell * 4, markY - cell * 4 + cell * 0.3, glow.width, glow.height);
+      sctx.restore();
+    }
+
+    // the loose blocks first
+    for (const st of strays) {
+      const p = clamp01((time - (T_K - 0.5) - st.delay * 0.6) / (FALL * 0.9));
+      if (p <= 0) continue;
+      const y = st.y - (1 - ease(p)) * cell * LIFT * 1.6;
+      const a = 0.85 * (1 - clamp01((p - 0.75) / 0.25));
+      drawBlock(st.x, y, st.size, a, 0);
+    }
+
+    // then the letters, block by block
+    for (const b of blocks) {
+      const start = (b.letter === 0 ? T_K : T_E) + b.delay;
+      const p = clamp01((time - start) / FALL);
+      if (p <= 0) continue;
+      const drop = (1 - ease(p)) * cell * LIFT;
+      const x = markX + b.i * cell;
+      const y = markY + b.j * cell - drop;
+      const a = 0.35 + 0.65 * clamp01(p * 2.2);
+      drawBlock(x, y, cell, a, 0);
+    }
+  }
+
+  /* ---------- the frame ---------- */
 
   function compose(time) {
     sctx.clearRect(0, 0, w, h);
-    const push = 1 + 0.045 * Math.min(1, time / OPEN); // the slow push in
+    const push = 1 + 0.03 * clamp01(time / T_FLIP);
     sctx.save();
     sctx.translate(w / 2, h / 2);
     sctx.scale(push, push);
     sctx.translate(-w / 2, -h / 2);
 
-    sctx.globalAlpha = Math.min(1, time / 0.45);
-    if (wall) sctx.drawImage(wall, 0, 0, w, h);
-    sctx.globalAlpha = 1;
-
-    // the columns of the mark stand up, left to right
-    if (mark && time > RISE) {
-      const cell = Math.max(14, Math.round(Math.min(w, h * 1.6) / 58));
-      const cols = Math.ceil(w / cell);
-      for (let i = 0; i < cols; i++) {
-        const p = ease(Math.min(1, Math.max(0, (time - RISE - (i / cols) * STEP) / 0.42)));
-        if (p <= 0) continue;
-        const x = i * cell;
-        const sw = Math.min(cell, w - x);
-        const rise = (1 - p) * h * 0.55;
-        sctx.drawImage(mark, x * dpr, 0, sw * dpr, h * dpr, x, rise, sw, h);
-      }
+    if (time < T_BLACK) {
+      drawEarth(time);
+    } else {
+      sctx.fillStyle = "#0a0812";
+      sctx.fillRect(0, 0, w, h);
+      drawGrid(clamp01((time - T_GRID) / 0.28));
+      drawMark(time);
     }
     sctx.restore();
   }
 
   function draw() {
-    if (!wall) return;
+    if (!blocks.length) return;
+    if (t >= T_FLIP) box.dataset.open = "true";
     ctx.clearRect(0, 0, w, h);
-    if (t >= OPEN) box.dataset.open = "true";
-    if (t < OPEN) {
+    if (t < T_FLIP) {
       compose(t);
       ctx.drawImage(scene, 0, 0, w, h);
       return;
     }
-    // the wall comes apart from the middle and the page is behind it
-    const k = Math.min(1, (t - OPEN) / (END - OPEN));
-    const out = ease(k);
-    compose(Math.min(t, OPEN));
-    const half = w / 2;
-    ctx.save();
-    // left half
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 0, half, h);
-    ctx.clip();
-    ctx.translate(half / 2 - out * w * 0.42, h / 2 + out * h * 0.5);
-    ctx.rotate(-out * 0.13);
-    ctx.translate(-half / 2, -h / 2);
+    // the screen lifts into the page: it fades off the light hero behind it
+    const k = ease(clamp01((t - T_FLIP) / (T_END - T_FLIP)));
+    compose(T_FLIP);
+    ctx.globalAlpha = 1 - k;
+    const s = 1 + 0.05 * k;
+    ctx.translate(w / 2, h / 2);
+    ctx.scale(s, s);
+    ctx.translate(-w / 2, -h / 2);
     ctx.drawImage(scene, 0, 0, w, h);
-    ctx.restore();
-    // right half
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(half, 0, half, h);
-    ctx.clip();
-    ctx.translate(half / 2 + out * w * 0.42, h / 2 + out * h * 0.5);
-    ctx.rotate(out * 0.13);
-    ctx.translate(-half / 2, -h / 2);
-    ctx.drawImage(scene, 0, 0, w, h);
-    ctx.restore();
-    ctx.restore();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalAlpha = 1;
+    // one soft bloom at the moment of the flip, so it is a lift and not a cut
+    const veil = Math.sin(Math.PI * k) * 0.22;
+    if (veil > 0.002) {
+      ctx.fillStyle = `rgba(247,245,252,${veil})`;
+      ctx.fillRect(0, 0, w, h);
+    }
   }
 
   const finish = () => {
@@ -228,14 +401,14 @@
     cancelAnimationFrame(raf);
     events.forEach((n) => removeEventListener(n, skip, { passive: true }));
     box.dataset.open = "true";
-    setTimeout(gone, 260);
+    setTimeout(gone, 240);
   };
 
   const skip = () => {
     if (over) return;
-    if (t >= OPEN) return finish();
-    t = OPEN;
-    speed = 2.2;
+    if (t >= T_FLIP) return finish();
+    t = T_FLIP;
+    speed = 2.4;
   };
 
   const tick = (now) => {
@@ -244,8 +417,8 @@
     const dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
     last = now;
     t += dt * speed;
-    if (t >= END) return finish();
-    if (t >= OPEN) box.dataset.open = "true";
+    if (t >= T_END) return finish();
+    if (t >= T_FLIP) box.dataset.open = "true";
     draw();
   };
 
@@ -254,8 +427,8 @@
   const start = () => {
     if (over) return;
     build();
-    if (asked === "1" && /hold=([\d.]+)/.test(location.search)) {
-      t = parseFloat(location.search.match(/hold=([\d.]+)/)[1]);
+    if (asked === "1" && hold !== null) {
+      t = hold;
       draw();
       return;
     }
