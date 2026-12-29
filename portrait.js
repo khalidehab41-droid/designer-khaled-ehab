@@ -23,15 +23,13 @@
   precision highp float;
   in vec2 uv;
   out vec4 o;
-  uniform sampler2D ph;    // the photograph, background and all
-  uniform sampler2D sh;    // the same picture, softened: a height field for the metal
+  uniform sampler2D ph;    // the cutout portrait
   uniform float t;         // 1 while the sweep is running, negative when idle
   uniform vec2 orb;        // ball position, in uv
   uniform float orbA;      // ball strength 0..1
-  uniform float metal;     // how much of the figure is metal 0..1
+  uniform float metal;     // how much of the ball is chrome 0..1
 
-  const float AR = 0.75;   // width over height of the card
-  const vec3 W = vec3(0.299, 0.587, 0.114);
+  const float AR = 1300.0 / 1060.0;   // width over height of the portrait
 
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float noise(vec2 p) {
@@ -41,15 +39,8 @@
   }
   float fbm(vec2 p) { return noise(p * 5.) * 0.62 + noise(p * 11.) * 0.28 + noise(p * 23.) * 0.10; }
 
-  float luma(vec3 c) { return dot(c, W); }
-
-  /** The picture read as a soft height field, so the metal bends the room around it. */
-  float shade(vec2 p) {
-    return texture(sh, p).r;
-  }
-
-  /** What the chrome is reflecting: his room. A dark ceiling, cold blue walls, the two neon
-      signs either side and the violet spill off the desk. */
+  /** What the chrome is reflecting: his room. A dark ceiling, cold blue walls, the neon
+      signs either side, the violet spill off the desk. */
   vec3 env(vec3 r) {
     float y = r.y;
     vec3 c = vec3(0.030, 0.036, 0.072);
@@ -64,51 +55,51 @@
   }
 
   void main() {
-    vec3 base = texture(ph, uv).rgb;
+    vec4 base = texture(ph, uv);
+    float a = base.a;
+    if (a < 0.004) { o = vec4(0.); return; }
+    vec3 c = base.rgb;
 
-    // two scales of the softened picture as a height field, plus a slow liquid warp
-    float s1 = shade(uv + vec2(0.018, 0.)) - shade(uv - vec2(0.018, 0.));
-    float s2 = shade(uv + vec2(0., 0.018 * AR)) - shade(uv - vec2(0., 0.018 * AR));
-    float f1 = shade(uv + vec2(0.007, 0.)) - shade(uv - vec2(0.007, 0.));
-    float f2 = shade(uv + vec2(0., 0.007 * AR)) - shade(uv - vec2(0., 0.007 * AR));
-    vec3 N = normalize(vec3(-(s1 * 0.80 + f1 * 0.20) * 3.4, -(s2 * 0.80 + f2 * 0.20) * 3.4, 1.0));
-    vec2 liq = vec2(fbm(uv * 3.4 + 1.7), fbm(uv * 3.4 + 8.2)) - 0.5;
-    N = normalize(N + vec3(liq * 0.32, 0.));
-    vec3 R = reflect(vec3(0., 0., -1.), N);
-
-    float L = texture(sh, uv).r;
-    vec3 chrome = env(R) * (0.60 + 0.70 * L);
-    chrome += vec3(0.70, 0.78, 1.0) * pow(1.0 - N.z, 4.0) * 0.16;        // grazing sheen
-
-    vec3 c = base;
-
-    // the ball is the lens: inside its disc the picture reads as polished chrome, outside nothing changes
+    // the ball is the lens: inside its disc, the part of him it passes over reads as polished
+    // chrome; outside the disc nothing changes at all
     if (t >= 0.) {
-      vec2 q = (uv - orb) * vec2(1. / AR, 1.);
+      vec2 q = (uv - orb) * vec2(AR, 1.);
       float d = length(q);
-      float r = 0.105;
-      float inside = (1.0 - smoothstep(r - 0.004, r, d)) * orbA * metal;
+      float r = 0.185;
+      float inside = (1.0 - smoothstep(r - 0.003, r, d)) * orbA * metal;
       if (inside > 0.0) {
         float z = sqrt(max(r * r - d * d, 0.)) / r;
         vec3 nrm = normalize(vec3(q / r, z));
+        vec2 rip = vec2(fbm(q * 6.0 + vec2(0., 2.3)), fbm(q * 6.0 + 7.1)) - 0.5;
+        nrm = normalize(nrm + vec3(rip * 0.10, 0.));
         vec3 rr = reflect(vec3(0., 0., -1.), nrm);
-        vec3 mirror = env(rr) * (0.42 + 1.55 * L);                     // the room, bent by the ball
-        mirror += vec3(0.70, 0.78, 1.0) * pow(1. - z, 3.0) * 0.30;
-        mirror += vec3(0.55, 0.30, 1.0) * pow(1. - z, 2.2) * 0.45;     // the violet rim
         vec3 Ld = normalize(vec3(-0.38, 0.48, 0.79));
-        mirror += vec3(1.0) * pow(max(dot(rr, Ld), 0.), 45.) * 2.20;   // one window, sharp
-        mirror = mix(mirror, vec3(1.0, 0.99, 0.97), pow(max(dot(nrm, Ld), 0.), 30.) * 0.35);
-        c = mix(c, mirror, inside);
+        float f = pow(1.0 - z, 2.0);          // fresnel: strongest at the rim
+
+        // clear glass: what is under the ball, seen through it, inverted and magnified
+        vec2 local = -(uv - orb) * (0.55 + 1.05 * (1.0 - z));
+        vec3 glass = texture(ph, clamp(orb + local, vec2(0.004), vec2(0.996))).rgb;
+
+        // the chrome lives in the refraction: the room bent around the sphere, banded and hard
+        vec3 refl = env(rr);
+        refl = pow(clamp(refl, 0.0, 1.0), vec3(1.25)) * 1.75;          // hard, banded, metallic
+        vec3 col = glass * (1.06 + 0.16 * z) + 0.03;
+        col += refl * (0.42 + 1.05 * f);                               // the chrome inside the glass
+        col += vec3(1.0) * pow(max(dot(rr, Ld), 0.), 45.) * 2.30;      // one hard window glint
+        col += vec3(0.95, 0.97, 1.0) * pow(max(0., -nrm.y), 7.0) * pow(1.0 - z, 1.4) * 0.85;  // caustic under the glass
+        col += vec3(0.62, 0.34, 1.0) * f * 0.50;                       // violet rim off the desk
+        col += vec3(1.0) * smoothstep(0.90, 0.995, 1.0 - z) * 0.40;    // a thin bright edge
+        col *= mix(0.74, 1.0, smoothstep(0.0, 0.16, z));               // darker contact at the rim
+        c = mix(c, clamp(col, 0.0, 1.0), inside * 0.94);
       }
     }
 
-    o = vec4(c, 1.);
+    o = vec4(c * a, a);   // premultiplied: everything outside him stays transparent
   }`;
 
   let gl = null;
   let prog = null;
   let tex = null;
-  let shadeTex = null;
   const u = {};
   let started = false;
   let visible = true;
@@ -117,6 +108,9 @@
   let orb = [0.48, 1.2];
   let orbA = 0;
   let metal = 0;
+  let introDone = false;
+  let hover = false;
+  let target = [0.512, 0.6];
 
   const compile = (type, src) => {
     const s = gl.createShader(type);
@@ -147,11 +141,9 @@
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || "link");
     prog = p;
     gl.useProgram(p);
-    for (const name of ["ph", "sh", "t", "orb", "orbA", "metal"]) u[name] = gl.getUniformLocation(p, name);
+    for (const name of ["ph", "t", "orb", "orbA", "metal"]) u[name] = gl.getUniformLocation(p, name);
     gl.uniform1i(u.ph, 0);
-    gl.uniform1i(u.sh, 1);
     tex = makeTex(0);
-    shadeTex = makeTex(1);
     return true;
   };
 
@@ -160,15 +152,7 @@
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, photo);
-    if (shadeImg.complete && shadeImg.naturalWidth) {
-      gl.activeTexture(gl.TEXTURE1);
-      gl.bindTexture(gl.TEXTURE_2D, shadeTex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, shadeImg);
-    }
   };
-
-  const shadeImg = new Image();
-  shadeImg.src = "hero-shade.jpg";
 
   const resize = () => {
     if (!gl) return;
@@ -196,6 +180,45 @@
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 
+  /* ---------- the ball follows the pointer ---------- */
+
+  /** The ball sits under the pointer, wherever it passes over him. */
+  const follow = () => {
+    if (raf || calm.matches || !gl || !introDone) return;
+    const step = () => {
+      const dx = target[0] - orb[0];
+      const dy = target[1] - orb[1];
+      orb = [orb[0] + dx * 0.20, orb[1] + dy * 0.20];
+      const want = hover ? 1 : 0;
+      orbA += (want - orbA) * 0.16;
+      metal = 1;
+      t = 1;
+      draw();
+      const still = Math.abs(dx) < 0.0012 && Math.abs(dy) < 0.0012;
+      if (still && ((hover && Math.abs(orbA - 1) < 0.004) || (!hover && orbA < 0.004))) {
+        if (!hover) { orbA = 0; draw(); }
+        raf = 0;
+        return;
+      }
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  };
+
+  /** Pointer position in the portrait's own coordinates, so the ball lands under the finger. */
+  const track = (cx, cy) => {
+    const r = canvas.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const u = (cx - r.left) / r.width;
+    const v = 1 - (cy - r.top) / r.height;
+    const near = u > -0.15 && u < 1.15 && v > -0.15 && v < 1.15;
+    if (near) {
+      target = [Math.min(1.05, Math.max(-0.05, u)), Math.min(1.05, Math.max(-0.05, v))];
+    }
+    if (near !== hover) hover = near;
+    if (introDone && visible) follow();
+  };
+
   /* ---------- the sweep ---------- */
 
   const ease = (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
@@ -206,7 +229,7 @@
   const apply = (k) => {
     const fall = ease(Math.min(1, Math.max(0, (k - 0.06) / 0.60)));
     t = 1;
-    orb = [0.48 + Math.sin(fall * Math.PI * 1.7) * 0.05, -0.12 + fall * 1.32];
+    orb = [0.512 + Math.sin(fall * Math.PI * 1.6) * 0.028, -0.15 + fall * 1.35];
     orbA = k < 0.05 ? k / 0.05 : k > 0.66 ? Math.max(0, 1 - (k - 0.66) / 0.09) : 1;
     metal = k < 0.80 ? 1 : Math.max(0, 1 - (k - 0.80) / 0.18);
   };
@@ -220,11 +243,14 @@
       draw();
       if (k < 1) raf = requestAnimationFrame(step);
       else {
+        raf = 0;
+        introDone = true;
         t = -1;
         metal = 0;
         orbA = 0;
+        orb = [target[0], target[1]];
         draw();
-        raf = 0;
+        if (hover) follow();
       }
     };
     cancelAnimationFrame(raf);
@@ -241,8 +267,6 @@
       return;
     }
     upload();
-    if (!(shadeImg.complete && shadeImg.naturalWidth))
-      shadeImg.addEventListener("load", () => { if (!raf) { upload(); draw(); } }, { once: true });
     canvas.classList.add("on");
     photo.classList.add("behind");
     draw();
@@ -256,6 +280,13 @@
     const wait = html.dataset.intro ? 5200 : 900;
     setTimeout(() => { if (visible) run(); }, wait);
     calm.addEventListener("change", () => { if (!raf) draw(); });
+    // the canvas never takes a click; the pointer is tracked on the document
+    const move = (e) => { const p = e.touches ? e.touches[0] : e; if (p) track(p.clientX, p.clientY); };
+    document.addEventListener("pointermove", move, { passive: true });
+    document.addEventListener("pointerdown", move, { passive: true });
+    document.addEventListener("touchmove", move, { passive: true });
+    document.addEventListener("pointerleave", () => { hover = false; if (introDone) follow(); });
+    addEventListener("blur", () => { hover = false; if (introDone) follow(); });
   };
 
   if (photo.complete && photo.naturalWidth) start();

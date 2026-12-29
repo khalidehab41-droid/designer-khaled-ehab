@@ -608,8 +608,8 @@ html[data-theme="dark"] .rays {
 .hero {
   --h: max(100svh, 560px);
   /* The last value keeps the K inside the window on squarer screens. */
-  --size: clamp(38px, min(7.3vw, 13.4vh, 9.2vw - var(--h) * 0.0254 - 4px), 168px);
-  --eye: calc(var(--h) * 0.185 - var(--size) * 0.12);
+  --size: clamp(38px, min(9.6vw, 14vh, 11.6vw - var(--h) * 0.028 - 4px), 180px);
+  --eye: calc(var(--h) * 0.235 - var(--size) * 0.12);
   position: relative;
   height: var(--h);
   overflow: hidden;
@@ -649,32 +649,38 @@ html[data-theme="dark"] .last::after {
 }
 
 .first {
-  right: calc(50% + var(--h) * 0.27);
+  right: calc(50% + var(--h) * 0.215);
 }
 
 .last {
-  left: calc(50% + var(--h) * 0.27);
+  left: calc(50% + var(--h) * 0.215);
 }
 
 .role {
   position: absolute;
-  left: calc(50% + var(--h) * 0.27);
+  left: calc(50% + var(--h) * 0.225);
   top: calc(var(--eye) + var(--size) + 10px);
   font-size: clamp(14px, 1.25vw, 20px);
   color: var(--soft);
 }
 
+/* He stands on the fold: a cutout, no card, no frame. The name runs behind him. */
 .who {
   position: absolute;
+  z-index: 2;
   bottom: 0;
   left: 50%;
-  height: calc(var(--h) * 0.66);
-  aspect-ratio: 3 / 4;
+  height: calc(var(--h) * 0.70);
+  aspect-ratio: 1300 / 1060;
   transform: translateX(-50%);
   transform-origin: 50% 100%;
-  border-radius: 10px;
-  overflow: hidden;
-  background: #0b1030;
+  pointer-events: none;
+}
+
+.first,
+.last,
+.role {
+  z-index: 1;
 }
 
 .who img {
@@ -716,6 +722,8 @@ html[data-theme="dark"] .last::after {
 
 .hero-pitch {
   left: var(--gutter);
+  top: calc(var(--eye) + var(--size) + 64px);
+  bottom: auto;
   width: min(250px, calc(50% - var(--h) * 0.45 - var(--gutter)));
   font-size: 18px;
   line-height: 1.45;
@@ -810,9 +818,9 @@ html[data-theme="dark"] .last::after {
   }
 
   .who {
-    top: calc(var(--h) * 0.11 + 40vw);
-    bottom: auto;
-    height: calc(var(--h) * 0.52);
+    top: auto;
+    bottom: 0;
+    height: calc(var(--h) * 0.62);
     width: auto;
   }
 
@@ -879,6 +887,25 @@ html[data-theme="dark"] .last::after {
   .about-shot {
     max-width: 380px;
   }
+}
+
+.aka {
+  font-family: var(--display);
+  font-size: clamp(15px, 1.5vw, 20px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--soft);
+  margin-bottom: 20px;
+}
+
+.aka [lang="ar"] {
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.aka .dot {
+  opacity: 0.5;
+  padding: 0 4px;
 }
 
 .statement {
