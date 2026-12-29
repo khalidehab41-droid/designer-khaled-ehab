@@ -440,8 +440,14 @@
     raf = requestAnimationFrame(tick);
   };
 
-  const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-  ready.then(start).catch(start);
+  // the clock starts on load; the mark is rebuilt once the type is in, which is
+  // long before it is needed at 3.50 s
+  start();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      if (!over && t < T_GRID) build();
+    }).catch(() => {});
+  }
   addEventListener("resize", () => {
     if (!over) build();
   });
