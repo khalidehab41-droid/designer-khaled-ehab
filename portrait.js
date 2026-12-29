@@ -172,7 +172,7 @@
     }
   };
 
-  shadeImg.src = "hero-shade.jpg";
+  shadeImg.src = "hero-shade.jpg?v=0275ef02";
   shadeImg.addEventListener("load", () => { if (gl) { upload(); if (!raf) draw(); } }, { once: true });
 
   const resize = () => {

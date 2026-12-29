@@ -1,24 +1,24 @@
 @font-face {
   font-family: "DINish";
-  src: url("din-400.woff2") format("woff2");
+  src: url("din-400.woff2?v=f4d21f53") format("woff2");
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: "DINish";
-  src: url("din-500.woff2") format("woff2");
+  src: url("din-500.woff2?v=bbf7495f") format("woff2");
   font-weight: 500;
   font-display: swap;
 }
 @font-face {
   font-family: "DINish";
-  src: url("din-600.woff2") format("woff2");
+  src: url("din-600.woff2?v=216fcf00") format("woff2");
   font-weight: 600;
   font-display: swap;
 }
 @font-face {
   font-family: "Hubot Sans";
-  src: url("hubot.woff2") format("woff2");
+  src: url("hubot.woff2?v=52ada05c") format("woff2");
   font-weight: 200 900;
   font-stretch: 75% 125%;
   font-display: swap;
@@ -1417,6 +1417,16 @@ html[data-motion="full"] .turn .canvas {
 
 .stack {
   display: block;
+  /* the recording insets the cards: ~16% of the page on either side stays background,
+     so the sheets read as sheets rather than as full-width bands */
+  width: min(100%, 67.5vw);
+  margin-inline: auto;
+}
+
+@media (max-width: 720px) {
+  .stack {
+    width: 100%;
+  }
 }
 
 /* each card rides up over the one before it and holds while the next arrives */
@@ -1438,6 +1448,7 @@ html[data-motion="full"] .turn .canvas {
 /* Every card is a sheet in its own colour, with the edges of the sheets under it showing. */
 .card {
   position: relative;
+  container-type: inline-size;
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 9fr);
   grid-template-rows: auto minmax(0, 1fr);
@@ -1463,12 +1474,13 @@ html[data-motion="full"] .turn .canvas {
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 4px 32px;
+  gap: 4px 24px;
   padding: clamp(22px, 2.6vw, 38px) clamp(24px, 3vw, 46px) clamp(18px, 2vw, 28px);
 }
 
 .head h3 {
-  font-size: clamp(38px, 6.4vw, 96px);
+  /* sized against the sheet, not the window, so the label keeps its place on the title line */
+  font-size: clamp(34px, 8.6cqw, 92px);
   font-weight: 700;
   line-height: 0.98;
   letter-spacing: -0.055em;
@@ -1485,7 +1497,9 @@ html[data-motion="full"] .turn .canvas {
 }
 
 .head p {
+  flex: none;
   font-size: var(--lead);
+  white-space: nowrap;
 }
 
 .text {
@@ -1507,7 +1521,19 @@ html[data-motion="full"] .turn .canvas {
 }
 
 .links {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px;
   margin-top: 26px;
+}
+
+/* the two pills sit side by side in the sheet's narrow column, as in the recording */
+.links .btn {
+  flex: 0 0 auto;
+  min-height: 42px;
+  padding: 0 16px;
+  font-size: 14px;
+  white-space: nowrap;
 }
 
 .media {

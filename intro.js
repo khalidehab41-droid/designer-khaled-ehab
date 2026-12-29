@@ -83,7 +83,7 @@
 
   const earthImg = new Image();
   earthImg.decoding = "async";
-  earthImg.src = "earth.jpg";
+  earthImg.src = "earth.jpg?v=24fdac3e";
   earthImg.onload = () => {
     earth = earthImg;
   };
