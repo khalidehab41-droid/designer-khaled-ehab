@@ -280,9 +280,10 @@
     if (!form) return;
     const name = form.querySelector("[data-name]").value.trim();
     const need = form.querySelector("[data-need]").value;
+    const budget = form.querySelector("[data-budget]").value;
     const when = form.querySelector("[data-when]").value;
     const more = form.querySelector("[data-more]").value.trim();
-    const text = [`Hi Khaled,${name ? ` I'm ${name}.` : ""} I need ${need} ${when}.`, more].filter(Boolean).join("\n\n");
+    const text = [`Hi Khaled,${name ? ` I'm ${name}.` : ""} I need ${need}, ${budget}, ${when}.`, more].filter(Boolean).join("\n\n");
     const field = form.querySelector("[data-name]");
     field.style.width = `${Math.max(9, field.value.length + 1)}ch`;
     wa.href = `https://wa.me/201013552081?text=${encodeURIComponent(text)}`;
