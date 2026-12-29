@@ -636,7 +636,7 @@ html[data-theme="dark"] .rays {
 .hero {
   --h: max(100svh, 560px);
   /* The last value keeps the K inside the window on squarer screens. */
-  --size: clamp(38px, min(9.6vw, 14vh, 11.6vw - var(--h) * 0.028 - 4px), 180px);
+  --size: clamp(38px, min(9.6vw, 12.2vh, 11.6vw - var(--h) * 0.028 - 4px), 180px);
   --eye: calc(var(--h) * 0.235 - var(--size) * 0.12);
   position: relative;
   height: var(--h);
@@ -677,11 +677,11 @@ html[data-theme="dark"] .last::after {
 }
 
 .first {
-  right: calc(50% + var(--h) * 0.29);
+  right: calc(50% + var(--h) * 0.265);
 }
 
 .last {
-  left: calc(50% + var(--h) * 0.29);
+  left: calc(50% + var(--h) * 0.265);
 }
 
 .role {
