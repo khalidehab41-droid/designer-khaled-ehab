@@ -683,10 +683,13 @@ html[data-theme="dark"] .last::after {
 .who {
   position: absolute;
   z-index: 2;
-  bottom: 0;
+  bottom: clamp(14px, 2.6vh, 30px);
   left: 50%;
-  height: calc(var(--h) * 0.66);
+  height: calc(var(--h) * 0.58);
   aspect-ratio: 3 / 4;
+  /* the bottom of the cutout dissolves into the page instead of ending on a hard line */
+  -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
   transform: translateX(-50%);
   transform-origin: 50% 100%;
   pointer-events: none;
@@ -850,8 +853,8 @@ html[data-theme="dark"] .last::after {
 
   .who {
     top: auto;
-    bottom: 0;
-    height: calc(var(--h) * 0.52);
+    bottom: clamp(12px, 2.4vh, 26px);
+    height: calc(var(--h) * 0.46);
     width: auto;
   }
 
