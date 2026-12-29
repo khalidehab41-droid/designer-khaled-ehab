@@ -7,6 +7,25 @@
 
   if (!calm.matches) html.dataset.motion = "full";
 
+  /* ---------- never show a stale build ----------
+     Every deploy gets a new id. A page that is already open asks for the current
+     one and, if it is behind, moves itself to the new build once. */
+  const BUILD = html.dataset.build;
+  if (BUILD) {
+    fetch(`version.json?t=${Date.now()}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (!j || !j.build) return;
+        if (j.build === BUILD) return sessionStorage.removeItem("ke-build");
+        if (sessionStorage.getItem("ke-build") === j.build) return;
+        sessionStorage.setItem("ke-build", j.build);
+        const u = new URL(location.href);
+        u.searchParams.set("b", j.build);
+        location.replace(u.toString());
+      })
+      .catch(() => {});
+  }
+
   /* ---------- theme ---------- */
 
   const themeBtn = document.querySelector("[data-theme-btn]");
