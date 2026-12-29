@@ -5,16 +5,13 @@
    Reduced motion gets the still picture and no pointer response. */
 (() => {
   "use strict";
-
-  const cv = document.querySelector("[data-waves]");
-  if (!cv) return;
-  const ctx = cv.getContext("2d", { alpha: true });
-  if (!ctx) return;
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  function init(cv, LIGHT, DARK) {
+  const ctx = cv.getContext("2d", { alpha: true });
+  if (!ctx) return;
+
   const STEP = 5; // one field pixel per five css pixels
-  const LIGHT = [253, 252, 255]; // the pale blobs
-  const DARK = [222, 216, 238]; // the soft violet ones
 
   let W = 0;
   let H = 0;
@@ -162,4 +159,11 @@
     resize();
     frame();
   });
+  }
+
+  // the hero's pale shapes, and the same field in violet on the dark stage
+  document.querySelectorAll("[data-waves]").forEach((c) =>
+    init(c, [253, 252, 255], [222, 216, 238]));
+  document.querySelectorAll("[data-waves-violet]").forEach((c) =>
+    init(c, [86, 58, 168], [26, 13, 56]));
 })();
