@@ -83,12 +83,14 @@
         // the chrome lives in the refraction: the room bent around the sphere, banded and hard
         vec3 refl = env(rr);
         refl = pow(clamp(refl, 0.0, 1.0), vec3(1.25)) * 1.75;          // hard, banded, metallic
-        vec3 col = glass * (1.06 + 0.16 * z) + 0.03;
-        col += refl * (0.42 + 1.05 * f);                               // the chrome inside the glass
+        vec3 col = glass * (0.86 + 0.14 * z) + 0.02;
+        col += refl * (0.78 + 1.05 * f);                               // the chrome inside the glass
+        col += vec3(0.30, 0.46, 0.95) * smoothstep(0.15, 0.85, dot(nrm, Ld)) * 0.28;  // the monitors in the metal
         col += vec3(1.0) * pow(max(dot(rr, Ld), 0.), 45.) * 2.30;      // one hard window glint
         col += vec3(0.95, 0.97, 1.0) * pow(max(0., -nrm.y), 7.0) * pow(1.0 - z, 1.4) * 0.85;  // caustic under the glass
         col += vec3(0.62, 0.34, 1.0) * f * 0.50;                       // violet rim off the desk
         col += vec3(1.0) * smoothstep(0.90, 0.995, 1.0 - z) * 0.40;    // a thin bright edge
+        col = col / (1.0 + 0.55 * col);                                // a soft roll-off, so nothing blows out
         col *= mix(0.74, 1.0, smoothstep(0.0, 0.16, z));               // darker contact at the rim
         c = mix(c, clamp(col, 0.0, 1.0), inside * 0.94);
       }
