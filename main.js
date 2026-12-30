@@ -247,6 +247,20 @@
     if (stage.dataset.at !== state) stage.dataset.at = state;
   };
 
+  /* The three cards open out the moment the section shows up, not when the first
+     row reaches the reading line: on a phone he sees the stack already spread. */
+  if (stage) {
+    const skills = stage.closest("section");
+    if (skills && "IntersectionObserver" in window) {
+      new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) stage.classList.toggle("is-open", e.isIntersecting);
+        },
+        { rootMargin: "0px 0px -30% 0px", threshold: 0 }
+      ).observe(skills);
+    }
+  }
+
   /* ---------- the three cards play his edits ----------
      Muted and inline so a phone plays them with no tap. They load only when the section
      is close, and they stop when it is out of view. */

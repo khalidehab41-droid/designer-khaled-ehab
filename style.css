@@ -1404,6 +1404,27 @@ html[data-lit="on"] .statement span.on {
     filter: none;
   }
 
+  /* as soon as the section is in sight the stack is already open, and it opens fast */
+  .stage .scene {
+    transition-duration: 0.45s;
+  }
+
+  .stage .panel-sheet {
+    transition:
+      transform 0.45s var(--out),
+      filter 0.3s;
+  }
+
+  .stage.is-open .scene {
+    --gap: 96px;
+    --drop: 0px;
+  }
+
+  .stage.is-open .panel-sheet {
+    --lift: 0px;
+    filter: none;
+  }
+
   .grade li {
     padding: 3px 0;
     font-size: 11px;
