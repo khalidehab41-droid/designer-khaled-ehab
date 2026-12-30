@@ -3,6 +3,7 @@
 
   const html = document.documentElement;
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const narrow = matchMedia("(max-width: 720px)");
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
   if (!calm.matches) html.dataset.motion = "full";
@@ -316,6 +317,61 @@
     });
   };
 
+  /* ---------- skills: each slab travels as its part of the section passes ----------
+     Scroll position is the only driver: no timer, no hover, so a finger gets the whole
+     motion. Each tablet enters low and tilted, crosses the column diagonally while it
+     turns to face him, and leaves as the next one comes in; the words beside it settle
+     back as it goes. It costs nothing until the section is near the screen. */
+  const skillGroups = [...document.querySelectorAll(".skills .group")];
+  const smoothstep = (a, b, x) => {
+    const k = clamp((x - a) / (b - a));
+    return k * k * (3 - 2 * k);
+  };
+  const scrubSkills = () => {
+    if (!skillGroups.length || calm.matches || narrow.matches) return;
+    const vh = innerHeight;
+    for (const g of skillGroups) {
+      const card = g.querySelector(".tech-card");
+      if (!card) continue;
+      const r = g.getBoundingClientRect();
+      if (r.bottom < -vh * 0.25 || r.top > vh * 1.25) continue;
+      const w = card.offsetWidth || 200;
+      // 0 as the group's top reaches the bottom of the screen, 1 once it has gone past the top
+      const p = clamp((vh * 0.92 - r.top) / (vh * 0.92 + r.height * 0.62));
+      card.style.setProperty("--tx", `${((-0.62 + 0.78 * p) * w).toFixed(1)}px`);
+      card.style.setProperty("--tvy", `${(74 - 138 * p).toFixed(1)}px`);
+      card.style.setProperty("--ry", `${(-42 + 54 * p).toFixed(1)}deg`);
+      card.style.setProperty("--rx", `${(46 - 20 * p).toFixed(1)}deg`);
+      card.style.setProperty("--rz", `${(-26 + 17 * p).toFixed(1)}deg`);
+      card.style.setProperty("--psc", (0.86 + 0.16 * p).toFixed(3));
+      g.style.setProperty("--fade", (1 - 0.45 * smoothstep(0.72, 1, p)).toFixed(3));
+    }
+  };
+
+  /* ---------- the slab pile on a phone: each slab rises from below the band and
+     settles on the one before it, so the pile builds as he scrolls ---------- */
+
+  const stackEl = document.querySelector("[data-stack]");
+  const slabs = stackEl ? [...stackEl.querySelectorAll(".tech-card")] : [];
+  const slabTilt = [-2.6, 1.9, -2.2, 2.4];
+  const scrubStack = () => {
+    if (!slabs.length || calm.matches || !narrow.matches) return;
+    const vh = innerHeight;
+    const r = stackEl.getBoundingClientRect();
+    if (r.bottom < -vh * 0.3 || r.top > vh * 1.6) return;
+    slabs.forEach((c, i) => {
+      // offsetTop is the slab's place in the pile, untouched by its own transform
+      const top = r.top + c.offsetTop;
+      const p = clamp((vh * 0.9 - top) / (vh * 0.45));
+      const tilt = slabTilt[i % slabTilt.length];
+      c.style.setProperty("--tvy", `${((1 - p) * 70).toFixed(1)}px`);
+      c.style.setProperty("--ry", `${(-12 + 6 * p).toFixed(1)}deg`);
+      c.style.setProperty("--rx", `${(22 - 10 * p).toFixed(1)}deg`);
+      c.style.setProperty("--rz", `${(tilt * (2.1 - 1.1 * p)).toFixed(2)}deg`);
+      c.style.setProperty("--psc", (0.95 + 0.05 * p).toFixed(3));
+    });
+  };
+
   /* ---------- contact: one sentence, then WhatsApp or email ---------- */
 
   const form = document.querySelector("[data-form]");
@@ -401,6 +457,8 @@
     readSkills();
     drawTurn();
     readCards();
+    scrubSkills();
+    scrubStack();
     readLit();
   };
   const ask = () => {

@@ -1035,6 +1035,15 @@ html[data-lit="on"] .statement span.on {
   font-size: clamp(32px, 3.4vw, 52px);
 }
 
+/* the words beside the slab settle back as their slab leaves */
+.group h3,
+.group .line,
+.group .tools,
+.group .also {
+  opacity: var(--fade, 1);
+  transition: opacity 0.12s linear;
+}
+
 .line {
   margin-top: 12px;
   font-size: var(--lead);
@@ -1609,6 +1618,10 @@ html[data-motion="full"] .turn .canvas {
 }
 
 @media (max-width: 900px), (max-height: 639px) {
+  /* the slab is the subject of this section on a phone: 22vw leaves it a stamp */
+  .tech-card {
+    width: clamp(150px, 46vw, 260px);
+  }
   .media {
     height: clamp(230px, 58vw, 460px);
     border-radius: 0;
@@ -2407,9 +2420,17 @@ html[data-intro] {
   --sc: 1;
   --rx: 46deg;
   --rz: -26deg;
-  transform: translateY(calc(var(--ty) + var(--enter))) scale(var(--sc)) perspective(900px) rotateX(var(--rx)) rotateZ(var(--rz));
+  /* the travel, set from the scroll position by main.js: the slab enters low and tilted,
+     crosses the section while it turns, and leaves as the next one arrives */
+  --tx: 0px;
+  --tvy: 0px;
+  --ry: 0deg;
+  --psc: 1;
+  transform: translate3d(var(--tx), calc(var(--ty) + var(--enter) + var(--tvy)), 0)
+    scale(calc(var(--sc) * var(--psc))) perspective(900px)
+    rotateY(var(--ry)) rotateX(var(--rx)) rotateZ(var(--rz));
   transform-origin: 50% 60%;
-  transition: transform 0.22s cubic-bezier(0.16, 0.84, 0.3, 1), box-shadow 0.22s, opacity 0.18s linear;
+  transition: box-shadow 0.22s, opacity 0.18s linear;
   backdrop-filter: blur(2px);
 }
 
@@ -2515,43 +2536,82 @@ html[data-io="1"] .tech-card.in {
 }
 @media (max-width: 720px) {
   .violet-stage .skills .groups {
-    gap: 18px;
+    gap: 12px;
   }
   .violet-stage .skills .group {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
-    column-gap: 14px;
-    row-gap: 10px;
-    padding: 18px 0 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 8px 0 12px;
     min-height: 0;
   }
-  .violet-stage .skills .group h3 {
-    grid-column: 1;
-    grid-row: 1;
-    text-align: left;
-    align-self: center;
-  }
-  .violet-stage .skills .group .tech-card {
-    grid-column: 2;
-    grid-row: 1;
-    position: static;
-    justify-self: end;
-    width: 76px;
-    margin: 0;
-    --rx: 42deg;
-    --rz: -24deg;
-    --enter: 18px;
-  }
+  .violet-stage .skills .group h3,
   .violet-stage .skills .group .line,
   .violet-stage .skills .group .tools,
   .violet-stage .skills .group .also {
-    grid-column: 1 / -1;
     text-align: left;
   }
   .violet-stage .skills .group .tools {
     justify-content: flex-start;
-    margin-top: 0;
+    margin-top: 10px;
+  }
+  /* On a phone the slabs pile in one band of their own, so the words stay clear. */
+  .violet-stage .skills .group .tech-card {
+    display: none;
+  }
+}
+
+/* ---------- The slab pile (phone) ----------
+   Four slabs in a column, each pulled up over the one before it, so only the older
+   slab's top edge and side edge stay showing. Each slab is in the flow, so it comes up
+   from below the screen as he scrolls and settles on the pile: no clip, nothing hidden,
+   and the words of the section sit below the pile where nothing can land on them. */
+.stack {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .stack {
+    display: block;
+    position: relative;
+    /* the bottom margin is the room a slab still has to rise through, so a slab on its
+       way up can never reach the words below the pile */
+    margin: 16px 0 80px;
+  }
+  .stack .tech-card {
+    position: relative;
+    width: min(58vw, 218px);
+    margin: 0;
+    /* an opaque slab, so each one covers the one behind it and the pile reads */
+    background-color: #2b1550;
+    background-image: linear-gradient(150deg, rgb(255 255 255 / 0.20), rgb(255 255 255 / 0.05) 40%, rgb(126 92 255 / 0.30));
+    box-shadow:
+      0 24px 48px rgb(8 3 24 / 0.55),
+      0 0 60px rgb(120 86 255 / 0.16),
+      inset 0 0 0 1px rgb(255 255 255 / 0.18);
+    backdrop-filter: none;
+    --tx: 0px;
+    --ty: 0px;
+    --tvy: 0px;
+    --ry: -6deg;
+    --rx: 12deg;
+    --rz: -2.6deg;
+    --psc: 1;
+    --enter: 0px;
+    --sc: 1;
+  }
+  /* the visible strip of each slab behind is its plain top band, not a row of tiles */
+  .stack .tech-card .tiles { inset: 26% 13% 11%; }
+  .stack .tech-card:nth-child(1) { left: 6px; z-index: 1; margin-top: 0; }
+  .stack .tech-card:nth-child(2) { left: 18px; z-index: 2; margin-top: -129px; }
+  .stack .tech-card:nth-child(3) { left: 30px; z-index: 3; margin-top: -129px; }
+  .stack .tech-card:nth-child(4) { left: 42px; z-index: 4; margin-top: -129px; }
+  /* the pile is driven by scroll, not by the entrance observer */
+  html[data-io="1"] .stack .tech-card,
+  html[data-io="1"] .stack .tech-card:not(.in) {
+    opacity: 1;
+    --enter: 0px;
+    --sc: 1;
   }
 }
 
