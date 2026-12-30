@@ -11,17 +11,16 @@
 (() => {
   "use strict";
 
-  /* The same beats as the recording, with the dead time cut out of them: he wants the
-     picture live the moment he arrives, so the reveal is 2.9 s rather than 6.5 s and a
-     touch leaves it at once. */
-  const T_EARTH_OUT = 1.00; // the planet starts to go
-  const T_BLACK = 1.20; // fully black
-  const T_GRID = 1.20; // the floor starts to fade up
-  const T_K = 1.40; // K's first block leaves
-  const T_E = 1.72; // E follows
-  const T_HOLD = 2.10; // both letters are up
-  const T_FLIP = 2.50; // the screen lifts into the page
-  const T_END = 2.90;
+  /* His call: the planet holds a full five seconds, then the mark builds, then the
+     page lifts. The animation after the planet keeps the pacing it had. */
+  const T_EARTH_OUT = 5.00; // the planet holds five seconds, then starts to go
+  const T_BLACK = 5.20; // fully black
+  const T_GRID = 5.20; // the floor starts to fade up
+  const T_K = 5.40; // K's first block leaves
+  const T_E = 5.72; // E follows
+  const T_HOLD = 6.10; // both letters are up
+  const T_FLIP = 6.50; // the screen lifts into the page
+  const T_END = 6.90;
   const FALL = 0.22; // one block's fall
   const LIFT = 1.55; // how far above its slot a block starts, in cells
 
