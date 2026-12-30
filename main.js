@@ -247,6 +247,50 @@
     if (stage.dataset.at !== state) stage.dataset.at = state;
   };
 
+  /* ---------- the three cards play his edits ----------
+     Muted and inline so a phone plays them with no tap. They load only when the section
+     is close, and they stop when it is out of view. */
+
+  const clips = [...document.querySelectorAll(".panel-sheet .clip")];
+  if (clips.length && !calm.matches) {
+    const fmt = (n) => {
+      if (!isFinite(n)) return "0:00";
+      const s = Math.floor(n);
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    };
+    const watched = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const v = e.target;
+          const sheet = v.closest(".panel-sheet");
+          if (e.isIntersecting) {
+            if (!v.dataset.ready) {
+              v.dataset.ready = "1";
+              v.load();
+            }
+            const go = v.play();
+            if (go && go.then) go.then(() => { v.classList.add("on"); if (sheet) sheet.classList.add("is-playing"); }).catch(() => {});
+          } else {
+            v.pause();
+          }
+        }
+      },
+      { rootMargin: "320px 0px", threshold: 0.01 }
+    );
+    clips.forEach((v) => {
+      watched.observe(v);
+      const sheet = v.closest(".panel-sheet");
+      const tc = sheet && sheet.querySelector(".tc");
+      const bar = sheet && sheet.querySelector(".bar-time i");
+      if (!tc) return;
+      v.addEventListener("loadedmetadata", () => { tc.textContent = `0:00 / ${fmt(v.duration)}`; });
+      v.addEventListener("timeupdate", () => {
+        tc.textContent = `${fmt(v.currentTime)} / ${fmt(v.duration)}`;
+        if (bar) bar.style.width = `${(v.currentTime / (v.duration || 1)) * 100}%`;
+      });
+    });
+  }
+
   /* ---------- WORK: the word grows until the screen is inside the K ---------- */
 
   const turn = document.querySelector(".turn");
@@ -348,30 +392,6 @@
     }
   };
 
-  /* ---------- the slab pile on a phone: each slab rises from below the band and
-     settles on the one before it, so the pile builds as he scrolls ---------- */
-
-  const stackEl = document.querySelector("[data-stack]");
-  const slabs = stackEl ? [...stackEl.querySelectorAll(".tech-card")] : [];
-  const slabTilt = [-2.6, 1.9, -2.2, 2.4];
-  const scrubStack = () => {
-    if (!slabs.length || calm.matches || !narrow.matches) return;
-    const vh = innerHeight;
-    const r = stackEl.getBoundingClientRect();
-    if (r.bottom < -vh * 0.3 || r.top > vh * 1.6) return;
-    slabs.forEach((c, i) => {
-      // offsetTop is the slab's place in the pile, untouched by its own transform
-      const top = r.top + c.offsetTop;
-      const p = clamp((vh * 0.9 - top) / (vh * 0.45));
-      const tilt = slabTilt[i % slabTilt.length];
-      c.style.setProperty("--tvy", `${((1 - p) * 70).toFixed(1)}px`);
-      c.style.setProperty("--ry", `${(-12 + 6 * p).toFixed(1)}deg`);
-      c.style.setProperty("--rx", `${(22 - 10 * p).toFixed(1)}deg`);
-      c.style.setProperty("--rz", `${(tilt * (2.1 - 1.1 * p)).toFixed(2)}deg`);
-      c.style.setProperty("--psc", (0.95 + 0.05 * p).toFixed(3));
-    });
-  };
-
   /* ---------- contact: one sentence, then WhatsApp or email ---------- */
 
   const form = document.querySelector("[data-form]");
@@ -458,7 +478,6 @@
     drawTurn();
     readCards();
     scrubSkills();
-    scrubStack();
     readLit();
   };
   const ask = () => {
