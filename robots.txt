@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://khalidehab41-droid.github.io/designer-khaled-ehab/sitemap.xml
