@@ -280,6 +280,7 @@
           if (e.isIntersecting) {
             if (!v.dataset.ready) {
               v.dataset.ready = "1";
+              if (!v.getAttribute("src") && v.dataset.src) v.src = v.dataset.src;
               v.load();
             }
             const go = v.play();

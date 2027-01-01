@@ -1134,7 +1134,8 @@ html[data-lit="on"] .statement span.on {
 }
 
 .grade {
-  background: #221a40;
+  /* his graded pitch cover, the third edit he picked for this card */
+  background: #0b0b10 url("cover-grade.webp?v=1a307945") center / cover no-repeat;
   color: #f3f1fa;
 }
 
